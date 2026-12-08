@@ -76,7 +76,8 @@ async def give(message: Message):
 
 @app.get("/", response_class=HTMLResponse)
 async def index():
-    with open("static/index.html", encoding="utf-8") as f:
+   from pathlib import Path
+    with open(Path(__file__).parent / "static" / "index.html", encoding="utf-8") as f:
         return f.read()
 
 @app.get("/api/profile")
