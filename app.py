@@ -428,12 +428,18 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 async def index():
-    index_path = Path(__file__).resolve().parent / "static" / "index.html"
+    base = Path(__file__).resolve().parent
+    index_path = base / "static" / "index.html"
+
+    print("APP DIRECTORY:", base)
+    print("ROOT CONTENTS:", list(base.iterdir()))
+    print("STATIC EXISTS:", (base / "static").exists())
+    print("INDEX EXISTS:", index_path.is_file())
 
     if not index_path.is_file():
         raise HTTPException(
             status_code=404,
-            detail="Не найден файл static/index.html"
+            detail=f"Файл не найден. Проверяемый путь: {index_path}"
         )
 
     return FileResponse(str(index_path), media_type="text/html")
