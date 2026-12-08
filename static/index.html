@@ -1,178 +1,626 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#100b20">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090812">
 <title>LUCKY BOX</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{--bg:#100b20;--panel:#1b1430;--panel2:#251b40;--pink:#ff83ce;--violet:#ad91ff;--cyan:#8be8ff;--gold:#ffdc91;--text:#fff8ff;--muted:#b9accb;--line:#ffffff18;--good:#8df0c0;--bad:#ff8ba5}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 12% 0%,#432362 0,transparent 38%),radial-gradient(ellipse at 95% 24%,#3a204e 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:hidden}button,input{font:inherit}button{cursor:pointer;border:0;color:inherit}.snow{position:fixed;inset:0;pointer-events:none;z-index:8;overflow:hidden}.flake{position:absolute;top:-20px;color:#fff9;animation:fall linear infinite;text-shadow:0 0 9px #fff}@keyframes fall{to{transform:translate3d(35px,110vh,0) rotate(360deg)}}
-.app{max-width:760px;margin:auto;padding:14px 15px calc(104px + env(safe-area-inset-bottom));position:relative;z-index:1}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 18px}.brand{display:flex;align-items:center;gap:10px}.logo{width:43px;height:43px;border-radius:15px;background:linear-gradient(145deg,#ff9bd7,#9879ff);display:grid;place-items:center;box-shadow:0 8px 30px #d56aff44}.logo svg{width:26px;height:26px}.brand b{display:block;letter-spacing:1.5px;font-size:15px}.brand small{color:var(--muted);font-size:9px;letter-spacing:1px}.topright{display:flex;align-items:center;gap:8px}.balance{background:#ffffff12;border:1px solid var(--line);padding:9px 12px;border-radius:14px;font-weight:850;color:var(--gold);white-space:nowrap}.sound{width:39px;height:39px;border-radius:13px;background:#ffffff12;border:1px solid var(--line);font-size:17px}
-.page{display:none;animation:appear .3s ease}.page.active{display:block}@keyframes appear{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}h1{font-size:27px;margin:8px 0 7px;letter-spacing:-.7px}h2{font-size:19px;margin:0 0 12px}p{color:var(--muted);line-height:1.5;margin:6px 0}.muted{color:var(--muted)}.tiny{font-size:11px}.hero{position:relative;overflow:hidden;padding:23px;border-radius:25px;background:linear-gradient(125deg,#39215b,#241b48 58%,#48204d);border:1px solid #ffffff20;box-shadow:0 18px 50px #0003}.hero:after{content:"✦";position:absolute;right:25px;top:5px;font-size:90px;color:#ffffff12;animation:twinkle 3s ease-in-out infinite}@keyframes twinkle{50%{transform:rotate(25deg) scale(1.12);opacity:.55}}.hero h1{max-width:75%;font-size:29px}.hero p{max-width:78%}.primary,.secondary,.soft{padding:12px 16px;border-radius:14px;font-weight:800;transition:transform .16s,filter .16s}.primary{background:linear-gradient(110deg,#ff83ca,#a78bff);box-shadow:0 8px 24px #c36bff35;color:#24152e}.secondary{background:#ffffff15;border:1px solid var(--line)}.soft{background:#ffffff0d;border:1px solid var(--line);color:var(--text)}button:active{transform:scale(.97)}button:disabled{opacity:.45;cursor:not-allowed}.row{display:flex;align-items:center;gap:10px}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:14px}.tile,.panel,.item{background:linear-gradient(145deg,#241b3cdd,#1a142cdd);border:1px solid var(--line);border-radius:20px;padding:15px;box-shadow:0 12px 28px #0002}.tile{min-height:137px;text-align:left;position:relative;overflow:hidden;transition:.2s}.tile .art{width:43px;height:43px;display:grid;place-items:center;margin-bottom:8px;border-radius:14px;background:#ffffff0c;color:var(--pink)}.tile .art svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.tile b{display:block}.tile small{color:var(--muted)}.tile:after{content:"";position:absolute;width:80px;height:80px;border-radius:50%;background:#c58aff12;right:-25px;top:-30px}.sectionhead{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.sectionhead h2{margin:0}.notice{padding:12px 14px;border:1px solid #ffd88933;background:#ffd8890d;border-radius:14px;color:#f5dcae;font-size:12px;margin-top:13px}
-.gamebox{margin-top:15px;padding:16px;border-radius:23px;background:linear-gradient(160deg,#241a40,#171329);border:1px solid var(--line);overflow:hidden}.game-stage{height:230px;position:relative;border-radius:18px;background:radial-gradient(ellipse at 50% 100%,#7844a544,transparent 58%),linear-gradient(#17152f,#101020);overflow:hidden;display:grid;place-items:center}.stars{position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:38px 38px;opacity:.23;animation:starshift 7s linear infinite}@keyframes starshift{to{background-position:38px 76px}}.mult{position:absolute;top:16px;font-size:36px;font-weight:900;color:var(--gold);text-shadow:0 0 20px #ffb75a66}.rocket-art{width:90px;height:90px;filter:drop-shadow(0 0 22px #ff9bd7);z-index:1}.rocket-art.fly{animation:fly .8s ease-in-out infinite alternate}@keyframes fly{to{transform:translate(30px,-72px) rotate(15deg)}}.rocket-art.boom{animation:boom .55s ease forwards}@keyframes boom{20%{transform:scale(1.35);filter:brightness(2)}100%{transform:scale(.1);opacity:0}}.game-status{position:absolute;bottom:14px;color:#d9cce9;font-size:12px}.game-actions{display:flex;gap:9px;margin-top:13px}.game-actions button{flex:1}.bigstat{text-align:center;font-size:13px;color:var(--muted);margin:10px}.bigstat b{display:block;color:var(--text);font-size:22px;margin-top:3px}.minegrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}.cell{aspect-ratio:1;border-radius:13px;background:linear-gradient(145deg,#44336b,#2a2147);border:1px solid #ffffff1b;font-size:22px;box-shadow:inset 0 1px #ffffff18;transition:.15s}.cell.open{background:linear-gradient(145deg,#285e62,#244451);animation:pop .2s}.cell.mine{background:linear-gradient(145deg,#792e52,#401d40);animation:pop .2s}@keyframes pop{50%{transform:scale(1.07)}}
-.itemgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.item{text-align:center;padding:15px 10px}.item .gift{font-size:36px;display:block;margin:5px 0 10px}.price{color:var(--gold);font-weight:900;margin:9px 0}.item button{width:100%;padding:10px 8px}.list{display:flex;flex-direction:column;gap:8px}.listrow{display:flex;align-items:center;gap:10px;background:#ffffff09;border:1px solid var(--line);padding:11px;border-radius:14px}.rank{width:29px;height:29px;border-radius:10px;background:#ffffff13;display:grid;place-items:center;font-weight:900}.listrow .grow{flex:1;min-width:0}.listrow strong{display:block;overflow:hidden;text-overflow:ellipsis}.input{width:100%;padding:13px 14px;border-radius:13px;border:1px solid var(--line);background:#ffffff0c;color:white;outline:none;margin:7px 0}.input:focus{border-color:var(--violet)}.bottom{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 10px calc(9px + env(safe-area-inset-bottom));background:#130e22ef;backdrop-filter:blur(18px);border-top:1px solid var(--line)}.nav{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.nav button{background:none;color:#a99abf;font-size:10px;padding:5px 2px;border-radius:12px}.nav button svg{width:20px;height:20px;display:block;margin:0 auto 3px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.nav button.active{background:#ffffff12;color:#ffb5df}.toast{position:fixed;z-index:40;left:50%;bottom:92px;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#33264b;border:1px solid #ffffff25;padding:12px 17px;border-radius:14px;box-shadow:0 10px 35px #0007;transition:.25s;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.adminbox{border:1px solid #ffcf8144}.statgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.stat{background:#ffffff0b;border-radius:14px;padding:13px}.stat b{display:block;font-size:21px;color:var(--gold)}
-/* Intro and access gate */
-.overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 20%,#482466,#100b20 70%);}.overlay.show{display:flex}.intro-card,.gate-card{width:min(100%,470px);text-align:center;padding:26px 22px;border:1px solid #ffffff20;border-radius:28px;background:linear-gradient(155deg,#2c2048,#171126);box-shadow:0 25px 80px #0008;animation:appear .35s ease}.intro-art{height:170px;display:grid;place-items:center;position:relative}.intro-art .orb{width:125px;height:125px;border-radius:38px;background:linear-gradient(145deg,#ff9bd7,#927bff);display:grid;place-items:center;box-shadow:0 0 55px #c47aff55;transform:rotate(-7deg)}.intro-art svg{width:80px;height:80px;stroke:#fff;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}.dots{display:flex;justify-content:center;gap:7px;margin:18px}.dots i{width:7px;height:7px;border-radius:50%;background:#ffffff35}.dots i.on{width:22px;border-radius:8px;background:var(--pink)}.intro-actions{display:flex;gap:9px}.intro-actions button{flex:1}.gate-logo{width:66px;height:66px;border-radius:22px;margin:0 auto 14px;background:linear-gradient(145deg,#ff9bd7,#9879ff);display:grid;place-items:center}.gate-logo svg{width:39px;height:39px;stroke:#fff;fill:none;stroke-width:1.5}.gate-message{padding:12px;border-radius:14px;background:#ffffff0a;color:#f4d8e9;font-size:12px;margin:14px 0;text-align:left}.gate-card .primary,.gate-card .secondary{width:100%;margin-top:9px}.channel-tag{display:inline-block;padding:7px 12px;border-radius:20px;background:#ffffff10;color:var(--cyan);font-weight:800;margin:7px}
-
-/* LUCKY BOX PREMIUM POLISH */
-:root{--glass:rgba(255,255,255,.065);--glow:0 0 34px rgba(197,139,255,.22)}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(circle at 50% 48%,rgba(125,82,190,.10),transparent 48%)}
-.app{padding-top:calc(14px + env(safe-area-inset-top))}
-.top{position:sticky;top:0;z-index:12;padding:8px 0 12px;background:linear-gradient(180deg,rgba(16,11,32,.96),rgba(16,11,32,.72),transparent);backdrop-filter:blur(12px)}
-.logo{position:relative;isolation:isolate}.logo:after{content:"";position:absolute;inset:-4px;border-radius:18px;border:1px solid #ffffff24;z-index:-1;animation:logoPulse 3s ease-in-out infinite}@keyframes logoPulse{50%{transform:scale(1.08);opacity:.35}}
-.balance{box-shadow:inset 0 1px #ffffff18,0 5px 22px #0002}.sound{color:var(--pink);font-weight:900}
-.hero{min-height:245px;padding:23px 21px 20px;background:radial-gradient(circle at 82% 34%,#b77aff36,transparent 29%),linear-gradient(135deg,#42215f 0%,#28204c 52%,#54264f 100%);box-shadow:0 20px 55px #0005,inset 0 1px #ffffff24}
-.hero:before{content:"";position:absolute;width:210px;height:210px;right:-68px;bottom:-105px;border-radius:50%;border:1px solid #ffffff20;box-shadow:0 0 0 18px #ffffff06,0 0 0 38px #ffffff04}
-.hero:after{content:"✧";right:28px;top:28px;font-size:115px;color:#fff2;animation:twinkle 4s ease-in-out infinite}
-.hero h1{max-width:82%;font-size:clamp(29px,7vw,38px);line-height:1.08;margin:16px 0 10px;position:relative;z-index:1}.hero p{max-width:78%;font-size:13px;position:relative;z-index:1}.hero .primary{position:relative;z-index:1;margin-top:9px}
-.hero-kicker{display:inline-flex;align-items:center;gap:7px;border:1px solid #ffffff25;background:#ffffff10;border-radius:99px;padding:7px 10px;font-size:9px;letter-spacing:1.5px;color:#ffe4f5;font-weight:900}
-.hero-orbit{position:absolute;right:19px;bottom:19px;width:100px;height:100px;border-radius:50%;border:1px solid #ffffff26;display:grid;place-items:center;box-shadow:0 0 35px #c37aff22}.hero-orbit:before,.hero-orbit:after{content:"";position:absolute;border:1px solid #ffffff20;border-radius:50%;inset:10px}.hero-orbit:after{inset:-10px;border-style:dashed;animation:spin 24s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.hero-orbit svg{width:53px;height:53px;filter:drop-shadow(0 0 12px #ffc0e9)}
-.hero-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:16px;position:relative;z-index:1}.hero-meta span{font-size:10px;color:#e8d9f8;background:#ffffff0d;border:1px solid #ffffff16;padding:6px 9px;border-radius:99px}
-.tile{min-height:146px;background:linear-gradient(145deg,#2a2044ed,#191329f2);box-shadow:inset 0 1px #ffffff16,0 12px 28px #0002}.tile .art{width:48px;height:48px;border-radius:16px;background:linear-gradient(145deg,#ffffff16,#ffffff05);box-shadow:inset 0 1px #ffffff20}.tile:active{transform:scale(.975)}
-.panel,.item,.gamebox{box-shadow:inset 0 1px #ffffff12,0 14px 32px #0002}.sectionhead{margin-top:25px}.sectionhead h2{letter-spacing:-.3px}
-.primary{background:linear-gradient(110deg,#ff9bd8,#c39aff 58%,#8be7ff);box-shadow:0 9px 26px #bd75ff35,inset 0 1px #ffffff8c}.primary:active{box-shadow:0 3px 12px #bd75ff35}
-.secondary,.soft{box-shadow:inset 0 1px #ffffff18}.notice{line-height:1.5}
-.feature-strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.feature-pill{padding:11px 8px;border-radius:15px;background:#ffffff09;border:1px solid #ffffff12;text-align:center}.feature-pill b{display:block;font-size:14px;color:#ffe0f3}.feature-pill small{font-size:9px;color:var(--muted)}
-.daily-card{position:relative;overflow:hidden;background:radial-gradient(circle at 100% 0%,#ffd88922,transparent 45%),linear-gradient(135deg,#302247,#1d1833)}.daily-card:after{content:"✦";position:absolute;right:17px;top:6px;font-size:55px;color:#ffd88920}.daily-card>*{position:relative;z-index:1}
-.game-stage{height:260px;background:radial-gradient(ellipse at 50% 100%,#9b5aff33,transparent 57%),radial-gradient(circle at 50% 20%,#4b3a7933,transparent 50%),linear-gradient(#19162f,#0d0d1c)}.game-stage:after{content:"";position:absolute;left:12%;right:12%;bottom:26px;height:1px;background:linear-gradient(90deg,transparent,#a98aff88,transparent);box-shadow:0 0 18px #a98aff}
-.mult{font-size:clamp(34px,9vw,45px);z-index:2}.game-status{z-index:2;background:#100b20a8;padding:6px 11px;border-radius:99px;border:1px solid #ffffff12}.rocket-art{width:104px;height:104px;z-index:2}.rocket-art.fly{animation:fly .7s ease-in-out infinite alternate}.rocket-art.boom{animation:boom .55s ease forwards}
-.game-progress{height:6px;border-radius:99px;background:#ffffff12;overflow:hidden;margin-top:12px}.game-progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--pink),var(--violet),var(--cyan));border-radius:99px;transition:width .12s}
-.game-hint{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:13px;background:#ffffff08;border:1px solid #ffffff10;margin-top:11px;font-size:11px;color:#d7c9e8}
-.cell{position:relative;overflow:hidden;background:linear-gradient(145deg,#514078,#2a2147);box-shadow:inset 0 1px #ffffff20,0 5px 12px #0002}.cell:before{content:"";position:absolute;inset:0;background:linear-gradient(135deg,#ffffff10,transparent 60%);pointer-events:none}.cell.open{background:linear-gradient(145deg,#367d79,#244451);color:#b8fff0}.cell.mine{background:linear-gradient(145deg,#9b3c65,#401d40);color:#ffd4e1}
-.item{position:relative;overflow:hidden;transition:transform .2s,border-color .2s}.item:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,#ffffff0d,transparent 60%);pointer-events:none}.item:active{transform:scale(.98)}.item .gift{font-size:40px;filter:drop-shadow(0 8px 13px #c68bff55)}.price{font-size:14px}.shop-search{position:relative;margin:13px 0}.shop-search .input{padding-left:42px}.shop-search:before{content:"⌕";position:absolute;left:15px;top:15px;font-size:23px;color:#c6b2df;z-index:1}
-.listrow{background:linear-gradient(110deg,#ffffff0b,#ffffff05);box-shadow:inset 0 1px #ffffff0c}.rank{flex-shrink:0}.listrow:first-child .rank{background:#ffd88920;color:#ffe3a5}.listrow:nth-child(2) .rank{background:#d8e4ff18;color:#d8e4ff}.listrow:nth-child(3) .rank{background:#ffb98b18;color:#ffc99f}
-.bottom{padding-top:8px;background:rgba(19,14,34,.88);box-shadow:0 -12px 35px #0002}.nav button{font-weight:700;letter-spacing:.1px}.nav button.active{color:#ffc4e6;background:linear-gradient(180deg,#ffffff12,#ffffff06);box-shadow:inset 0 1px #ffffff18}.nav button svg{width:21px;height:21px}
-.toast{backdrop-filter:blur(15px);background:rgba(54,39,78,.94);border-color:#ffffff30}.toast.show{box-shadow:0 12px 38px #0008,0 0 24px #a77aff20}
-.intro-card,.gate-card{background:radial-gradient(circle at 50% 0%,#56336d66,transparent 45%),linear-gradient(155deg,#302247f5,#171126f7);border-color:#ffffff2b}.intro-art .orb{box-shadow:0 0 0 10px #ffffff08,0 0 0 22px #ffffff05,0 0 60px #c47aff66;animation:orbFloat 4s ease-in-out infinite}@keyframes orbFloat{50%{transform:rotate(-2deg) translateY(-7px)}}.intro-card h1{font-size:28px;line-height:1.12}.gate-message{border:1px solid #ffffff12;line-height:1.5}.channel-tag{border:1px solid #8be7ff33;box-shadow:0 0 22px #8be7ff12}
-.spark{position:fixed;pointer-events:none;z-index:60;width:6px;height:6px;border-radius:50%;background:#ffe3a5;box-shadow:0 0 12px #ffd889;animation:sparkOut .8s ease-out forwards}@keyframes sparkOut{to{transform:translate(var(--dx),var(--dy)) scale(0);opacity:0}}
-@media(max-width:370px){.app{padding-left:11px;padding-right:11px}.hero{padding:19px}.hero h1{font-size:27px}.tile{padding:12px;min-height:136px}.feature-pill{padding:9px 5px}}
-@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
-
-@media(min-width:600px){.grid{grid-template-columns:repeat(4,1fr)}.itemgrid{grid-template-columns:repeat(3,1fr)}.app{padding-top:23px}.hero h1{font-size:35px}}
-</style>
+:root{
+ --bg:#090812;--panel:#151321;--panel2:#1c192b;--line:#302a43;
+ --text:#f8f5ff;--muted:#aaa4bd;--pink:#ff4fa1;--violet:#9b72ff;
+ --cyan:#62e7ef;--gold:#ffd477;--green:#66e2ad;--red:#ff667f;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:
+ radial-gradient(ellipse at 10% -10%,#39204f 0,transparent 38%),
+ radial-gradient(ellipse at 100% 10%,#182c48 0,transparent 34%),var(--bg);
+ color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ min-height:100vh;padding-bottom:92px;
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+#app{max-width:650px;margin:auto;padding:18px 15px 30px}
+.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 22px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+ width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
+ background:linear-gradient(140deg,var(--pink),var(--violet));
+ box-shadow:0 7px 25px #a044b455;font-size:21px;font-weight:900
+}
+.brand b{font-size:17px;letter-spacing:1.7px}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+.balance{
+ border:1px solid #6e5792;background:#211a32;border-radius:15px;padding:10px 13px;
+ display:flex;align-items:center;gap:8px;font-weight:800
+}
+.crystal{color:var(--cyan);font-size:17px}
+.page{display:none;animation:appear .25s ease}
+.page.active{display:block}
+@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+h1{font-size:25px;margin:0 0 6px;letter-spacing:-.7px}
+h2{font-size:18px;margin:0 0 13px}
+h3{font-size:14px;margin:0 0 7px}
+.sub{color:var(--muted);font-size:12px;line-height:1.5}
+.card{
+ background:linear-gradient(145deg,#1b1829,#12111d);
+ border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;
+ box-shadow:0 12px 35px #0002
+}
+.hero{
+ position:relative;overflow:hidden;min-height:160px;padding:21px;
+ background:linear-gradient(115deg,#432052,#28204d 55%,#17394a);
+ border:1px solid #75528c;border-radius:23px;margin-bottom:15px
+}
+.hero:after{
+ content:"✦";position:absolute;right:25px;top:20px;font-size:75px;color:#ffffff18;
+ text-shadow:0 0 35px #fff
+}
+.hero h1{max-width:270px;font-size:25px}
+.hero p{max-width:260px;color:#ded4ee;font-size:12px;line-height:1.5}
+.pill{
+ display:inline-flex;padding:6px 10px;border-radius:30px;background:#ffffff15;
+ color:#f4d8ff;font-size:10px;font-weight:800;letter-spacing:1px
+}
+.btn{
+ border:0;border-radius:13px;padding:12px 15px;color:white;font-weight:800;
+ background:linear-gradient(110deg,#a45eff,#e34eaa);box-shadow:0 7px 18px #9b4be533;
+}
+.btn:active{transform:scale(.98)}
+.btn.secondary{background:#29243a;border:1px solid #48405d;box-shadow:none}
+.btn.cyan{background:linear-gradient(110deg,#258eaa,#56d9d7);color:#06181d}
+.btn.red{background:linear-gradient(110deg,#b93859,#ff667f)}
+.btn.gold{background:linear-gradient(110deg,#bd8637,#f6d17b);color:#271b0b}
+.btn.full{width:100%}
+.btn.small{padding:9px 11px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{
+ background:linear-gradient(145deg,#201b31,#151321);border:1px solid var(--line);
+ border-radius:17px;padding:15px;min-height:115px;cursor:pointer;position:relative;overflow:hidden
+}
+.tile:active{transform:scale(.985)}
+.tile .art{font-size:27px;margin-bottom:9px;display:block}
+.tile b{font-size:13px}
+.tile small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.4}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.section-head span{font-size:11px;color:var(--muted)}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#211d30;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{font-size:18px;display:block}
+.stat small{font-size:10px;color:var(--muted)}
+.progress{height:7px;background:#393248;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress i{height:100%;display:block;background:linear-gradient(90deg,var(--pink),var(--cyan));width:0%;transition:width .3s}
+.nav{
+ position:fixed;bottom:0;left:0;right:0;z-index:10;padding:9px 8px calc(9px + env(safe-area-inset-bottom));
+ background:#100e19ed;backdrop-filter:blur(18px);border-top:1px solid #302a43;
+ display:flex;justify-content:center;gap:4px
+}
+.nav button{
+ border:0;background:transparent;color:#8e879f;flex:1;max-width:100px;
+ padding:8px 3px;border-radius:12px;font-size:10px
+}
+.nav button span{display:block;font-size:19px;margin-bottom:4px}
+.nav button.active{background:#2b203c;color:#ff8fcb}
+input,textarea{
+ width:100%;background:#0e0c17;border:1px solid #3a334d;border-radius:12px;
+ padding:12px;color:white;outline:none;margin:7px 0
+}
+textarea{min-height:85px;resize:vertical}
+.row{display:flex;align-items:center;gap:9px}
+.row>*{flex:1}
+.item{
+ display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #302a43
+}
+.item:last-child{border:0}
+.item .icon{width:43px;height:43px;display:grid;place-items:center;background:#29223b;border-radius:13px;font-size:23px}
+.item .info{flex:1}
+.item .info b{font-size:13px;display:block}
+.item .info small{font-size:10px;color:var(--muted)}
+.tag{font-size:10px;color:var(--gold);font-weight:800}
+.gamebox{
+ min-height:225px;border-radius:20px;border:1px solid #56436e;
+ background:radial-gradient(ellipse at 50% 80%,#4a225e,#151324 70%);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ overflow:hidden;position:relative;padding:20px
+}
+.rocket{font-size:60px;filter:drop-shadow(0 0 18px #ff8bce);transition:transform .2s}
+.rocket.fly{animation:fly .8s infinite alternate ease-in-out}
+@keyframes fly{to{transform:translate(8px,-15px) rotate(12deg)}}
+.mult{font-size:38px;font-weight:900;color:var(--gold);margin:8px}
+.cellgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}
+.cell{
+ aspect-ratio:1;border:1px solid #4b3d62;border-radius:12px;
+ background:linear-gradient(145deg,#302747,#1c192b);color:#fff;font-size:22px
+}
+.cell.open{background:#174d50;border-color:#50c9b5}
+.cell.mine{background:#662b47;border-color:#ff779a}
+.result{
+ text-align:center;padding:18px;border-radius:18px;background:#292039;
+ animation:appear .3s
+}
+.result .prize{font-size:54px;animation:pop .55s ease}
+@keyframes pop{50%{transform:scale(1.25) rotate(8deg)}}
+.muted{color:var(--muted)}
+.hide{display:none!important}
+.notice{padding:12px;border-radius:13px;background:#28213b;color:#ded2f5;font-size:12px;line-height:1.5;margin:10px 0}
+.success{color:var(--green)}.error{color:var(--red)}
+#toast{
+ position:fixed;z-index:30;bottom:95px;left:50%;transform:translateX(-50%);
+ background:#302742;border:1px solid #66527d;padding:12px 18px;border-radius:13px;
+ font-size:12px;display:none;max-width:90%;text-align:center
+}
+.adminbox{border:1px solid #72568c;background:#21182e}
+.adminuser{padding:12px;border-radius:12px;background:#211d30;margin:8px 0;font-size:12px}
+.smalltext{font-size:11px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
+@media(min-width:600px){#app{padding-top:25px}.hero{min-height:180px}}
 </style>
 </head>
 <body>
-<div class="snow" id="snow"></div>
-<div class="app" id="app" style="display:none">
-<header class="top">
- <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.6"><path d="M3 9h18v12H3zM2 6h20v4H2zM12 6v15M12 6H7.5a2.5 2.5 0 1 1 2.5-2.5C10 5 12 6 12 6Zm0 0h4.5A2.5 2.5 0 1 0 14 3.5C14 5 12 6 12 6Z"/></svg></div><div><b>LUCKY BOX</b><small>YOUR LITTLE WINTER WORLD</small></div></div>
- <div class="topright"><div class="balance">◇ <span id="balance">0</span></div><button class="sound" id="soundBtn" onclick="toggleMusic()" aria-label="Музыка">♫</button></div>
-</header>
+<div id="app">
+ <header class="top">
+  <div class="brand">
+   <div class="logo">L</div>
+   <div><b>LUCKY BOX</b><small>YOUR GIFT WORLD</small></div>
+  </div>
+  <div class="balance"><span class="crystal">✧</span><span id="balance">—</span></div>
+ </header>
 
-<section class="page active" id="home">
- <div class="hero"><div class="hero-kicker"><span>✦</span> WINTER EDITION <span>·</span> 2026</div><div class="hero-orbit"><svg viewBox="0 0 64 64" fill="none" stroke="white" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M32 8c10 3 16 12 17 24L32 49 15 32C17 20 23 11 32 8Z" fill="#ff9bd7" fill-opacity=".28"/><circle cx="33" cy="25" r="5" fill="#8be7ff" fill-opacity=".45"/><path d="m16 32-8 3 9 9m15 5-3 8-9-9"/><path d="m23 43-5 13 13-7" stroke="#ffd889"/></svg></div><h1>Твоя маленькая вселенная подарков</h1><p>Играй, открывай новые миры и собирай коллекцию, которая будет только твоей.</p><button class="primary" onclick="showPage('shop')">Открыть магазин <span>↗</span></button><div class="hero-meta"><span>✧ Мини-игры</span><span>◇ Коллекция</span><span>♛ Рейтинг</span></div></div>
- <div class="feature-strip"><div class="feature-pill"><b>02</b><small>МИНИ-ИГРЫ</small></div><div class="feature-pill"><b>10</b><small>ПОДАРКОВ</small></div><div class="feature-pill"><b>∞</b><small>ВОЗМОЖНОСТЕЙ</small></div></div>
- <div class="sectionhead"><h2>Выбери игру</h2><span class="tiny muted">Бесплатно</span></div>
- <div class="grid">
-  <button class="tile" onclick="showPage('rocket')"><span class="art"><svg viewBox="0 0 48 48"><path d="M25 7c8 2 12 8 13 16L25 36 12 23C14 15 18 10 25 7Z"/><path d="m12 23-6 2 7 7m12 4-2 6-7-7m7-15h.1"/><circle cx="27" cy="19" r="3"/><path d="m13 31-5 8 9-4"/></svg></span><b>ROCKET</b><small>Поймай множитель и рекорд</small></button>
-  <button class="tile" onclick="showPage('mines')"><span class="art"><svg viewBox="0 0 48 48"><path d="M24 5v7m0 24v7M5 24h7m24 0h7M10.5 10.5l5 5m17 17 5 5m0-27-5 5m-17 17-5 5"/><circle cx="24" cy="24" r="12"/><path d="m19 24 3 3 7-8"/></svg></span><b>MINES</b><small>Ищи кристаллы на поле</small></button>
-  <button class="tile" onclick="showPage('leaders')"><span class="art"><svg viewBox="0 0 48 48"><path d="M15 8h18v9a9 9 0 0 1-18 0V8Z"/><path d="M15 12H8v4a8 8 0 0 0 8 8m17-12h7v4a8 8 0 0 1-8 8M24 26v9m-8 6h16m-13-6h10"/></svg></span><b>Лидеры</b><small>Сравни результаты игроков</small></button>
-  <button class="tile" onclick="showPage('collection')"><span class="art"><svg viewBox="0 0 48 48"><path d="M8 17h32v24H8zM5 11h38v7H5zM24 11v30"/><path d="M24 11h-8a4 4 0 1 1 4-4c0 3 4 4 4 4Zm0 0h8a4 4 0 1 0-4-4c0 3-4 4-4 4Z"/></svg></span><b>Коллекция</b><small>Все твои подарки</small></button>
- </div>
- <div class="sectionhead"><h2>Ежедневный бонус</h2><span class="tiny muted">+25 ◇</span></div>
- <div class="panel row between daily-card"><div><b>Забери свои кристаллы</b><p class="tiny">Новый бонус каждый день</p></div><button class="primary" onclick="claimDaily()">Забрать +25</button></div>
- <div class="sectionhead"><h2>Промокод</h2><button class="soft" onclick="showPage('promo')">Ввести код →</button></div>
-</section>
+ <section id="gate" class="page active">
+  <div class="hero">
+   <span class="pill">WELCOME</span>
+   <h1>Твоя коллекция начинается здесь</h1>
+   <p>Играй, собирай подарки и открывай новые возможности.</p>
+  </div>
+  <div class="card">
+   <h2>Вход в LUCKY BOX</h2>
+   <p class="sub" id="gateText">Проверяем Telegram и подписку на канал…</p>
+   <button class="btn full" id="subBtn" onclick="openChannel()">Подписаться на канал</button>
+   <button class="btn secondary full" style="margin-top:9px" onclick="checkAccess()">Проверить подписку</button>
+  </div>
+ </section>
 
-<section class="page" id="rocket">
- <h1>ROCKET</h1><p>Ракета взлетает, множитель растёт. Зафиксируй свой результат до случайного завершения полёта.</p>
- <div class="gamebox"><div class="game-stage"><div class="stars"></div><div class="mult" id="mult">1.00×</div><svg class="rocket-art" id="rocketEmoji" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M53 12c16 5 25 19 27 37L51 78 24 51C27 32 38 17 53 12Z" fill="#b18cff"/><circle cx="54" cy="39" r="8" fill="#ff9bd7"/><path d="m25 51-13 4 14 14m25 9-4 13-14-14" fill="#ff83ca"/><path d="m38 66-9 20 19-10" fill="#ffd889"/></svg><div class="game-status" id="rocketStatus">Готов к запуску</div></div>
- <div class="row between" style="margin-top:12px"><span class="muted tiny">ТВОЙ ЛУЧШИЙ РЕЗУЛЬТАТ</span><b id="rocketBest">1.00×</b></div>
- <div class="game-progress"><span id="rocketProgress"></span></div><div class="game-actions"><button class="primary" id="rocketStart" onclick="startRocket()">Запустить 🚀</button><button class="secondary" id="rocketStop" onclick="stopRocket()" disabled>Зафиксировать</button></div><div class="game-hint"><span>✦</span><span>Попробуй побить свой рекорд. Полёт каждый раз немного другой.</span></div></div>
- <div class="notice">Раунд может завершиться неожиданно. Прогресс текущего полёта сбрасывается, накопленные кристаллы остаются у тебя.</div>
-</section>
+ <section id="home" class="page">
+  <div class="hero">
+   <span class="pill">LUCKY BOX • CLUB</span>
+   <h1>Привет, <span id="firstName">игрок</span>!</h1>
+   <p>Твоя игровая зона. Забирай бонус, пробуй игры и пополняй коллекцию.</p>
+   <button class="btn small gold" onclick="claimDaily()">✧ Забрать +25</button>
+  </div>
+  <div class="statrow">
+   <div class="stat"><b id="homePoints">0</b><small>Кристаллы</small></div>
+   <div class="stat"><b id="homeItems">0</b><small>Подарки</small></div>
+   <div class="stat"><b id="homeRank">—</b><small>Место в топе</small></div>
+  </div>
+  <div class="section-head"><h2>Быстрый старт</h2><span>выбери раздел</span></div>
+  <div class="grid">
+   <div class="tile" onclick="showPage('rocket')"><span class="art">🚀</span><b>Ракета</b><small>Проверь свой рекорд</small></div>
+   <div class="tile" onclick="showPage('mines')"><span class="art">◇</span><b>Мины</b><small>Найди безопасные клетки</small></div>
+   <div class="tile" onclick="showPage('shop')"><span class="art">✧</span><b>Магазин</b><small>Подарки и боксы</small></div>
+   <div class="tile" onclick="showPage('collection')"><span class="art">▣</span><b>Коллекция</b><small>Все твои предметы</small></div>
+  </div>
+  <div class="card">
+   <div class="section-head" style="margin:0 0 8px"><h2>Твой прогресс</h2><span>ежедневная серия</span></div>
+   <p class="sub">Заглядывай каждый день, забирай бонусы и собирай коллекцию.</p>
+   <button class="btn secondary full" onclick="showPage('profile')">Открыть профиль</button>
+  </div>
+ </section>
 
-<section class="page" id="mines">
- <h1>MINES</h1><p>Открывай клетки, находи кристаллы и постарайся пройти поле. Мина завершает только текущий раунд.</p>
- <div class="gamebox"><div class="row between"><b>Поле 4 × 4</b><span class="tiny muted" id="mineCount">Найдено: 0</span></div><div class="minegrid" id="mineGrid"></div><div class="row"><button class="primary" style="flex:1" id="mineNew" onclick="newMines()">Новый раунд</button><button class="secondary" style="flex:1" onclick="finishMines()">Завершить</button></div><div class="bigstat">Личный рекорд<b id="mineBest">0 найдено</b></div><div class="game-hint"><span>◇</span><span>Открывай клетки одну за другой. Найденные кристаллы считаются в текущем раунде.</span></div></div>
- <div class="notice">Находки считаются внутри раунда. При попадании на мину твой общий баланс не меняется.</div>
-</section>
+ <section id="rocket" class="page">
+  <h1>🚀 Ракета</h1><p class="sub">Набирай множитель и устанавливай личный рекорд. Кристаллы не ставятся и не теряются.</p>
+  <div class="gamebox">
+   <div class="rocket" id="rocketArt">🚀</div>
+   <div class="mult" id="mult">1.00×</div>
+   <div class="sub" id="rocketStatus">Готов к запуску?</div>
+  </div>
+  <div class="progress"><i id="rocketProgress"></i></div>
+  <button class="btn full" id="rocketBtn" onclick="rocketStart()">Запустить ракету</button>
+  <div class="card">
+   <div class="row"><div><small class="muted">Твой рекорд</small><h2 id="rocketBest">0.00×</h2></div><div><small class="muted">Последний результат</small><h2 id="rocketLast">—</h2></div></div>
+  </div>
+  <button class="btn secondary full" onclick="showPage('home')">Назад</button>
+ </section>
 
-<section class="page" id="shop"><h1>Магазин подарков</h1><p>Выбирай виртуальные предметы за накопленные кристаллы.</p><div class="shop-search"><input class="input" id="shopSearch" placeholder="Найти подарок…" oninput="filterShop()" autocomplete="off"></div><div class="itemgrid" id="shopGrid"></div></section>
-<section class="page" id="collection"><h1>Моя коллекция</h1><p>Все подарки, которые ты собрал в LUCKY BOX.</p><div class="itemgrid" id="collectionGrid"></div></section>
-<section class="page" id="promo"><h1>Промокод</h1><p>Введи код, чтобы получить дополнительные игровые кристаллы.</p><div class="panel"><input class="input" id="promoInput" maxlength="24" placeholder="ВВЕДИ ПРОМОКОД"><button class="primary" style="width:100%" onclick="redeemPromo()">Активировать</button></div></section>
-<section class="page" id="leaders"><h1>Таблица лидеров</h1><p>Рейтинг игроков по количеству накопленных кристаллов.</p><div class="panel"><div class="list" id="leaderList">Загружаем рейтинг…</div></div></section>
-<section class="page" id="profile"><h1>Профиль</h1><div class="panel"><div class="row"><div class="logo">✦</div><div><b id="profileName">Игрок</b><p class="tiny" id="profileId">ID: —</p></div></div><div class="statgrid" style="margin-top:15px"><div class="stat"><b id="profilePoints">0</b><span class="tiny muted">Кристаллы</span></div><div class="stat"><b id="profileItems">0</b><span class="tiny muted">Подарки</span></div></div></div><div class="panel" id="adminShortcut" style="margin-top:12px;display:none"><div class="row between"><div><b>Управление</b><p class="tiny">Панель администратора</p></div><button class="primary" onclick="showPage('admin')">Открыть</button></div></div></section>
-<section class="page" id="admin"><h1>Админ-панель</h1><p>Управление LUCKY BOX доступно только владельцу.</p><div class="panel adminbox"><div class="statgrid"><div class="stat"><b id="aUsers">—</b><span class="tiny muted">Игроков</span></div><div class="stat"><b id="aPoints">—</b><span class="tiny muted">Всего кристаллов</span></div><div class="stat"><b id="aItems">—</b><span class="tiny muted">Подарков</span></div><div class="stat"><b id="aPromos">—</b><span class="tiny muted">Активных промокодов</span></div></div></div>
-<div class="panel" style="margin-top:12px"><h2>Начислить кристаллы</h2><input class="input" id="grantUser" placeholder="Telegram ID игрока" inputmode="numeric"><input class="input" id="grantAmount" placeholder="Количество кристаллов" inputmode="numeric"><button class="primary" style="width:100%" onclick="grantPoints()">Начислить</button></div>
-<div class="panel" style="margin-top:12px"><h2>Создать промокод</h2><input class="input" id="newPromo" placeholder="КОД"><input class="input" id="newPromoPoints" placeholder="Кристаллы за код" inputmode="numeric"><input class="input" id="newPromoUses" placeholder="Количество активаций" inputmode="numeric"><button class="primary" style="width:100%" onclick="createPromo()">Создать промокод</button><div id="promoAdminList" class="list" style="margin-top:12px"></div></div>
-<div class="panel" style="margin-top:12px"><h2>Игроки</h2><div class="list" id="adminUsers">Загрузка…</div></div></section>
+ <section id="mines" class="page">
+  <h1>◇ Мины</h1><p class="sub">Открывай клетки, избегай мин и улучшай свой результат. Здесь нет ставок и потери кристаллов.</p>
+  <div class="card">
+   <div class="row"><div><small class="muted">Безопасные клетки</small><h2 id="safeCount">0 / 12</h2></div><div><small class="muted">Результат</small><h2 id="mineScore">0</h2></div></div>
+   <div class="cellgrid" id="mineGrid"></div>
+   <button class="btn full" onclick="newMines()">Новая игра</button>
+  </div>
+  <button class="btn secondary full" onclick="showPage('home')">Назад</button>
+ </section>
+
+ <section id="shop" class="page">
+  <h1>Магазин</h1><p class="sub">Покупай предметы по фиксированной цене. Содержимое боксов показано заранее.</p>
+  <div class="section-head"><h2>Подарки</h2><span>фиксированная цена</span></div>
+  <div id="shopItems" class="card"></div>
+  <div class="section-head"><h2>Боксы</h2><span>награда известна заранее</span></div>
+  <div id="boxes" class="grid"></div>
+  <div class="notice">Перед покупкой ты видишь точную награду. В LUCKY BOX нет скрытых шансов выпадения.</div>
+ </section>
+
+ <section id="collection" class="page">
+  <h1>Коллекция</h1><p class="sub">Все предметы, которые ты получил.</p>
+  <div class="card" id="collectionItems"></div>
+ </section>
+
+ <section id="leaderboard" class="page">
+  <h1>Таблица лидеров</h1><p class="sub">Рейтинг игроков по количеству кристаллов.</p>
+  <div class="card" id="leaderboardList">Загрузка…</div>
+ </section>
+
+ <section id="profile" class="page">
+  <h1>Профиль</h1>
+  <div class="card">
+   <h2 id="profileName">Игрок</h2>
+   <p class="sub" id="profileId"></p>
+   <div class="statrow">
+    <div class="stat"><b id="profilePoints">0</b><small>Кристаллы</small></div>
+    <div class="stat"><b id="profileItems">0</b><small>Предметы</small></div>
+    <div class="stat"><b id="profileStatus">Активен</b><small>Статус</small></div>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Уведомления</h2><p class="sub">Получай личные новости LUCKY BOX. Включение добровольное.</p>
+   <div class="row">
+    <button class="btn small" onclick="setNotifications(true)">Включить</button>
+    <button class="btn secondary small" onclick="setNotifications(false)">Выключить</button>
+   </div>
+  </div>
+  <div class="card">
+   <h2>Промокод</h2>
+   <input id="promoInput" placeholder="Введи промокод">
+   <button class="btn full" onclick="redeemPromo()">Активировать</button>
+  </div>
+  <div class="card">
+   <h2>Поддержка</h2>
+   <p class="sub">Помощник подскажет по основным функциям. Если вопрос сложный, он отправится администратору.</p>
+   <textarea id="supportMessage" placeholder="Опиши свой вопрос…"></textarea>
+   <button class="btn full" onclick="sendSupport()">Отправить в поддержку</button>
+   <div class="notice" id="helperAnswer">Помощник: привет! Могу подсказать, как получить бонус, купить подарок или найти коллекцию.</div>
+   <div class="smalltext">Помощник отвечает на частые вопросы по правилам приложения. Сложные обращения читает администратор.</div>
+  </div>
+  <button class="btn secondary full" onclick="showPage('home')">На главную</button>
+ </section>
+
+ <section id="admin" class="page">
+  <h1>Панель администратора</h1>
+  <p class="sub">Управление пользователями и поддержкой LUCKY BOX.</p>
+  <div class="statrow">
+   <div class="stat"><b id="aUsers">0</b><small>Игроков</small></div>
+   <div class="stat"><b id="aPoints">0</b><small>Кристаллов</small></div>
+   <div class="stat"><b id="aTickets">0</b><small>Обращений</small></div>
+  </div>
+  <div class="card adminbox">
+   <h2>Поиск пользователя</h2>
+   <input id="userSearch" placeholder="Telegram ID, имя или username">
+   <button class="btn full" onclick="searchUsers()">Найти</button>
+   <div id="userResults"></div>
+   <div id="userDetails"></div>
+  </div>
+  <div class="card adminbox">
+   <h2>Личное сообщение</h2>
+   <input id="messageUserId" placeholder="Telegram ID получателя" inputmode="numeric">
+   <textarea id="adminMessage" placeholder="Текст сообщения"></textarea>
+   <button class="btn full" onclick="sendAdminMessage()">Отправить от имени бота</button>
+  </div>
+  <div class="card adminbox">
+   <h2>Рассылка</h2>
+   <p class="sub">Только пользователям, которые добровольно включили уведомления.</p>
+   <textarea id="broadcastText" placeholder="Текст рассылки"></textarea>
+   <button class="btn full" onclick="broadcast()">Отправить рассылку</button>
+  </div>
+  <div class="card adminbox">
+   <h2>Создать промокод</h2>
+   <input id="newPromo" placeholder="Название промокода">
+   <div class="row">
+    <input id="promoAmount" type="number" placeholder="Кристаллы">
+    <input id="promoUses" type="number" placeholder="Активации">
+   </div>
+   <button class="btn full" onclick="createPromo()">Создать промокод</button>
+  </div>
+  <div class="card adminbox">
+   <h2>Обращения в поддержку</h2>
+   <button class="btn secondary full" onclick="loadTickets()">Обновить список</button>
+   <div id="ticketsList"></div>
+  </div>
+ </section>
 </div>
 
-<div class="overlay" id="intro"><div class="intro-card"><div class="tiny" style="letter-spacing:2px;color:var(--pink)">WELCOME TO</div><div class="intro-art"><div class="orb"><svg id="introSvg" viewBox="0 0 100 100"><path d="M22 38h56v45H22zM16 28h68v12H16zM50 28v55M50 28H36a9 9 0 1 1 9-9c0 7 5 9 5 9Zm0 0h14a9 9 0 1 0-9-9c0 7-5 9-5 9Z"/></svg></div></div><h1 id="introTitle">Маленький мир больших сюрпризов</h1><p id="introText">Добро пожаловать в LUCKY BOX — место для игр, коллекций и зимнего настроения.</p><div class="dots" id="introDots"><i class="on"></i><i></i><i></i></div><div class="intro-actions"><button class="secondary" id="introSkip" onclick="finishIntro()">Пропустить</button><button class="primary" id="introNext" onclick="nextIntro()">Далее →</button></div></div></div>
+<nav class="nav" id="nav" style="display:none">
+ <button data-page="home" class="active" onclick="showPage('home')"><span>⌂</span>Главная</button>
+ <button data-page="shop" onclick="showPage('shop')"><span>✧</span>Магазин</button>
+ <button data-page="collection" onclick="showPage('collection')"><span>▣</span>Коллекция</button>
+ <button data-page="leaderboard" onclick="showPage('leaderboard')"><span>♛</span>Топ</button>
+ <button data-page="profile" onclick="showPage('profile')"><span>◉</span>Профиль</button>
+</nav>
+<div id="toast"></div>
 
-<div class="overlay" id="gate"><div class="gate-card"><div class="gate-logo"><svg viewBox="0 0 48 48"><path d="M8 18h32v24H8zM5 11h38v8H5zM24 11v31M24 11h-8a4 4 0 1 1 4-4c0 3 4 4 4 4Zm0 0h8a4 4 0 1 0-4-4c0 3-4 4-4 4Z"/></svg></div><div class="tiny" style="letter-spacing:2px;color:var(--pink)">LUCKY BOX</div><h1 id="gateTitle">Остался один шаг</h1><p>Подпишись на наш канал, чтобы открыть игры, бонусы и коллекцию.</p><div class="channel-tag">@giftneon</div><div class="gate-message" id="gateMessage">Нажми «Подписаться на канал», затем вернись сюда и проверь подписку.</div><button class="primary" onclick="openChannel()">Подписаться на канал</button><button class="secondary" onclick="checkAccess()">Я подписался · Проверить</button><p class="tiny">Если проверка не проходит, убедись, что подписка оформлена именно с этого Telegram-аккаунта.</p></div></div>
-
-<div class="bottom" id="bottom" style="display:none"><nav class="nav">
-<button class="active" data-page="home" onclick="showPage('home')"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10H5V10m6 10v-6h4v6"/></svg>Главная</button>
-<button data-page="mines" onclick="showPage('mines')"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="6"/></svg>MINES</button>
-<button data-page="shop" onclick="showPage('shop')"><svg viewBox="0 0 24 24"><path d="M3 8h18v13H3zM2 4h20v4H2zm10 0v17m0-17H8a3 3 0 1 1 3-3c0 2 1 3 1 3Zm0 0h4a3 3 0 1 0-3-3c0 2-1 3-1 3Z"/></svg>Магазин</button>
-<button data-page="collection" onclick="showPage('collection')"><svg viewBox="0 0 24 24"><path d="M4 7h16v14H4zM2 3h20v4H2zm10 0v18"/></svg>Коллекция</button>
-<button data-page="profile" onclick="showPage('profile')"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Профиль</button>
-</nav></div>
-<div class="toast" id="toast"></div>
 <script>
-const tg=window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#100b20');tg.setBackgroundColor('#100b20')}catch(e){}}
-const initData=tg?.initData||'';
-let profile=null,rocketTimer=null,rocketCountdownTimer=null,rocketValue=1,rocketCrashAt=2.4,rocketRunning=false,rocketStarting=false;
-let rocketBest=Number(localStorage.getItem('lb_rocket_best')||1);
-let mineMap=[],mineOpened=0,mineDone=false,mineBest=Number(localStorage.getItem('lb_mine_best')||0);
-let audioCtx=null,musicOn=false,musicTimer=null;
-let introStep=0;
-const introSlides=[
- ["Маленький мир больших сюрпризов","Добро пожаловать в LUCKY BOX — место для мини-игр, коллекций и зимнего настроения."],
- ["Играй и собирай","Пробуй Rocket и Mines, выполняй ежедневные задания и собирай кристаллы."],
- ["Открывай свою коллекцию","Заглядывай в магазин, собирай виртуальные подарки и соревнуйся в таблице лидеров."]
-];
-const CATALOG=[['heart','💝','Сердце с бантиком',150],['bear','🧸','Мишка',150],['rose','🌹','Роза',250],['gift','🎁','Подарок',300],['cake','🎂','Торт',450],['bouquet','💐','Букет',500],['rocket','🚀','Ракета',600],['trophy','🏆','Кубок',1000],['ring','💍','Кольцо',1200],['diamond','💎','Алмаз',1500]];
-async function api(path,method='GET',body=null){const opts={method,headers:{'X-Telegram-Init-Data':initData}};if(body){opts.headers['Content-Type']='application/json';opts.body=JSON.stringify(body)}const res=await fetch(path,opts);let data={};try{data=await res.json()}catch(e){}if(!res.ok)throw new Error(data.detail||data.error||'Ошибка запроса');return data}
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('show'),2700)}
-function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='leaders')loadLeaders();if(id==='collection')renderCollection();if(id==='profile')renderProfile();if(id==='admin')loadAdmin();window.scrollTo({top:0,behavior:'smooth'})}
-function openChannel(){if(tg?.openTelegramLink)tg.openTelegramLink('https://t.me/giftneon');else window.open('https://t.me/giftneon','_blank')}
-function showGate(message){document.getElementById('gate').classList.add('show');if(message)document.getElementById('gateMessage').textContent=message}
-async function checkAccess(){if(!tg||!initData){showGate('Открой Mini App через кнопку в Telegram-боте. В обычном браузере Telegram не передаёт данные авторизации.');return}try{const a=await api('/api/access');if(!a.subscribed){showGate('Telegram пока не подтвердил подписку на @giftneon. Подпишись на канал именно с этого аккаунта, вернись сюда и нажми «Проверить». Если ты уже подписан, подожди несколько секунд и повтори проверку.');return}document.getElementById('gate').classList.remove('show');document.getElementById('app').style.display='block';document.getElementById('bottom').style.display='block';await refreshProfile();renderShop();toast('Добро пожаловать в LUCKY BOX! ✨')}catch(e){showGate(e.message||'Не удалось проверить подписку. Попробуй ещё раз.')}}
-async function refreshProfile(){profile=await api('/api/profile');document.getElementById('balance').textContent=profile.points;document.getElementById('profileName').textContent=profile.name;document.getElementById('profileId').textContent='ID: '+profile.id;document.getElementById('profilePoints').textContent=profile.points;document.getElementById('profileItems').textContent=profile.items.length;document.getElementById('adminShortcut').style.display=profile.is_admin?'block':'none';renderCollection()}
-async function claimDaily(){try{const r=await api('/api/daily','POST');await refreshProfile();toast(r.ok?'Получено +25 ◇':'Бонус уже забран сегодня')}catch(e){toast(e.message)}}
-function renderShop(){const q=(document.getElementById('shopSearch')?.value||'').trim().toLowerCase();const items=CATALOG.filter(x=>(x[2]+' '+x[0]).toLowerCase().includes(q));document.getElementById('shopGrid').innerHTML=items.length?items.map(x=>`<div class="item"><span class="gift">${x[1]}</span><b>${x[2]}</b><div class="price">◇ ${x[3]}</div><button class="secondary" onclick="buyItem('${x[0]}')">Получить</button></div>`).join(''):'<div class="panel" style="grid-column:1/-1;text-align:center">Ничего не найдено. Попробуй другое название.</div>'}
-function filterShop(){renderShop()}
-async function buyItem(sku){try{const r=await api('/api/buy/'+sku,'POST');await refreshProfile();toast('В коллекции новый подарок! '+r.item)}catch(e){toast(e.message)}}
-function renderCollection(){if(!profile)return;const el=document.getElementById('collectionGrid');if(!profile.items.length){el.innerHTML='<div class="panel" style="grid-column:1/-1;text-align:center;padding:30px"><div style="font-size:42px">◇</div><b>Коллекция пока пуста</b><p>Загляни в магазин за первым подарком!</p></div>';return}el.innerHTML=profile.items.map(it=>{const c=CATALOG.find(x=>x[0]===it.sku);return `<div class="item"><span class="gift">${c?c[1]:'🎁'}</span><b>${escapeHtml(it.name)}</b><p class="tiny">В твоей коллекции</p></div>`}).join('')}
-async function redeemPromo(){const code=document.getElementById('promoInput').value.trim();if(!code){toast('Введи промокод');return}try{const r=await api('/api/promo/redeem','POST',{code});await refreshProfile();document.getElementById('promoInput').value='';toast('Промокод активирован: +'+r.earned+' ◇')}catch(e){toast(e.message)}}
-async function loadLeaders(){try{const r=await api('/api/leaderboard');const el=document.getElementById('leaderList');el.innerHTML=r.leaders.length?r.leaders.map(x=>`<div class="listrow"><div class="rank">${x.rank<=3?['🥇','🥈','🥉'][x.rank-1]:x.rank}</div><div class="grow"><strong>${escapeHtml(x.name)} ${x.is_me?'· ты':''}</strong><span class="tiny muted">Игрок</span></div><b style="color:var(--gold)">◇ ${x.points}</b></div>`).join(''):'Пока нет игроков'}catch(e){toast(e.message)}}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function startRocket(){
- if(rocketRunning||rocketStarting)return;
- rocketStarting=true;rocketValue=1;rocketCrashAt=1.7+Math.random()*6.2;
- const startBtn=document.getElementById('rocketStart'),stopBtn=document.getElementById('rocketStop'),status=document.getElementById('rocketStatus'),mult=document.getElementById('mult'),emoji=document.getElementById('rocketEmoji'),progress=document.getElementById('rocketProgress');
- startBtn.disabled=true;stopBtn.disabled=true;emoji.classList.remove('boom','fly');emoji.style.transform='';emoji.style.opacity='1';mult.textContent='3';status.textContent='Приготовься к запуску…';progress.style.width='0%';
- let count=3;rocketCountdownTimer=setInterval(()=>{count--;if(count>0){mult.textContent=String(count)}else{clearInterval(rocketCountdownTimer);rocketStarting=false;beginRocketFlight()}},650);
+const tg = window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();tg.setHeaderColor("#090812");tg.setBackgroundColor("#090812");}
+const initData = tg?.initData || "";
+let me=null,isAdmin=false,points=0,inventory=[],rocketTimer=null,rocketValue=1,rocketBest=0;
+const $=id=>document.getElementById(id);
+const api=async(path,method="GET",body=null)=>{
+ const res=await fetch(path,{
+  method,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":initData},
+  body:body?JSON.stringify(body):null
+ });
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.detail||data.error||"Ошибка запроса");
+ return data;
+};
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600);}
+function money(){ $("balance").textContent=points.toLocaleString("ru-RU");}
+function showPage(id){
+ document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
+ $(id)?.classList.add("active");
+ document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
+ if(id==="leaderboard")loadLeaderboard();
+ if(id==="shop")loadCatalog();
+ if(id==="collection")renderCollection();
+ if(id==="admin")loadAdmin();
 }
-function beginRocketFlight(){
- rocketRunning=true;const emoji=document.getElementById('rocketEmoji');emoji.classList.add('fly');document.getElementById('rocketStatus').textContent='Ракета набирает высоту';document.getElementById('rocketStop').disabled=false;document.getElementById('mult').textContent='1.00×';
- const start=Date.now();rocketTimer=setInterval(()=>{rocketValue=1+((Date.now()-start)/1000)*.31;document.getElementById('mult').textContent=rocketValue.toFixed(2)+'×';document.getElementById('rocketProgress').style.width=Math.min(100,rocketValue/rocketCrashAt*100)+'%';if(rocketValue>=rocketCrashAt)crashRocket()},70);
+function openChannel(){
+ const url="https://t.me/"+CHANNEL_NAME;
+ if(tg)tg.openTelegramLink(url);else window.open(url,"_blank");
 }
-function crashRocket(){if(!rocketRunning)return;clearInterval(rocketTimer);rocketRunning=false;const emoji=document.getElementById('rocketEmoji');emoji.classList.remove('fly');emoji.classList.add('boom');document.getElementById('rocketStatus').textContent='Полёт завершён · новый запуск ждёт тебя';document.getElementById('rocketStart').disabled=false;document.getElementById('rocketStop').disabled=true;document.getElementById('rocketProgress').style.width='100%';sparkBurst(document.querySelector('.game-stage'));setTimeout(()=>{emoji.classList.remove('boom');emoji.style.opacity='1';document.getElementById('mult').textContent='1.00×';document.getElementById('rocketProgress').style.width='0%'},700)}
-function stopRocket(){if(!rocketRunning)return;clearInterval(rocketTimer);rocketRunning=false;const result=rocketValue;document.getElementById('rocketStatus').textContent='Результат зафиксирован · '+result.toFixed(2)+'×';document.getElementById('rocketStart').disabled=false;document.getElementById('rocketStop').disabled=true;const emoji=document.getElementById('rocketEmoji');emoji.classList.remove('fly');emoji.style.transform='';document.getElementById('rocketProgress').style.width=Math.min(100,result/rocketCrashAt*100)+'%';if(result>rocketBest){rocketBest=result;localStorage.setItem('lb_rocket_best',String(result));document.getElementById('rocketBest').textContent=result.toFixed(2)+'×';toast('Новый личный рекорд! ✦');sparkBurst(document.querySelector('.game-stage'))}}
-function newMines(){mineMap=Array.from({length:16},(_,i)=>i);for(let i=15;i>0;i--){const j=Math.floor(Math.random()*(i+1));[mineMap[i],mineMap[j]]=[mineMap[j],mineMap[i]]}mineMap=mineMap.slice(0,4);mineOpened=0;mineDone=false;renderMineGrid();document.getElementById('mineCount').textContent='Найдено: 0'}
-function renderMineGrid(){document.getElementById('mineGrid').innerHTML=Array.from({length:16},(_,i)=>`<button class="cell" id="cell${i}" onclick="openMine(${i})">✦</button>`).join('')}
-function openMine(i){if(mineDone)return;const cell=document.getElementById('cell'+i);if(!cell||cell.classList.contains('open')||cell.classList.contains('mine'))return;if(mineMap.includes(i)){cell.classList.add('mine');cell.textContent='✹';mineDone=true;mineMap.forEach(n=>{const c=document.getElementById('cell'+n);if(c){c.classList.add('mine');c.textContent='✹'}});toast('Раунд завершён — попробуй ещё раз!');return}cell.classList.add('open');cell.textContent='◇';mineOpened++;document.getElementById('mineCount').textContent='Найдено: '+mineOpened;sparkBurst(cell);if(mineOpened>mineBest){mineBest=mineOpened;localStorage.setItem('lb_mine_best',mineBest);document.getElementById('mineBest').textContent=mineBest+' найдено'}if(mineOpened===12){mineDone=true;toast('Поле пройдено! Отличная игра 🏆')}}
-function finishMines(){mineDone=true;toast('Раунд завершён. Найдено: '+mineOpened)}
-async function loadAdmin(){try{const [s,u,p]=await Promise.all([api('/api/admin/summary'),api('/api/admin/users'),api('/api/admin/promos')]);document.getElementById('aUsers').textContent=s.users;document.getElementById('aPoints').textContent=s.points;document.getElementById('aItems').textContent=s.items;document.getElementById('aPromos').textContent=s.active_promos;document.getElementById('adminUsers').innerHTML=u.users.map(x=>`<div class="listrow"><div class="grow"><strong>${escapeHtml(x.name)}</strong><span class="tiny muted">ID ${x.id} · подарков ${x.items}</span></div><b>◇ ${x.points}</b></div>`).join('');document.getElementById('promoAdminList').innerHTML=p.promos.map(x=>`<div class="listrow"><div class="grow"><strong>${escapeHtml(x.code)}</strong><span class="tiny muted">${x.points} ◇ · ${x.uses}/${x.max_uses} активаций</span></div>${x.active?`<button class="soft" onclick="disablePromo('${encodeURIComponent(x.code)}')">Отключить</button>`:'<span class="tiny muted">Отключён</span>'}</div>`).join('')||'<p class="tiny muted">Промокодов пока нет</p>'}catch(e){toast('Админ-панель: '+e.message)}}
-async function grantPoints(){const user_id=Number(document.getElementById('grantUser').value),amount=Number(document.getElementById('grantAmount').value);if(!user_id||!amount||amount<1){toast('Проверь ID и количество');return}try{await api('/api/admin/points','POST',{user_id,amount});toast('Кристаллы начислены');loadAdmin()}catch(e){toast(e.message)}}
-async function createPromo(){const code=document.getElementById('newPromo').value.trim(),points=Number(document.getElementById('newPromoPoints').value),max_uses=Number(document.getElementById('newPromoUses').value);try{await api('/api/admin/promos','POST',{code,points,max_uses});toast('Промокод создан');loadAdmin()}catch(e){toast(e.message)}}
-async function disablePromo(code){try{await api('/api/admin/promos/'+decodeURIComponent(code)+'/disable','POST');toast('Промокод отключён');loadAdmin()}catch(e){toast(e.message)}}
-function sparkBurst(target){if(!target)return;const r=target.getBoundingClientRect();for(let i=0;i<12;i++){const el=document.createElement('i');el.className='spark';el.style.left=(r.left+r.width/2)+'px';el.style.top=(r.top+r.height/2)+'px';el.style.setProperty('--dx',(Math.random()*150-75)+'px');el.style.setProperty('--dy',(Math.random()*-130-15)+'px');document.body.appendChild(el);setTimeout(()=>el.remove(),850)}}
-function makeSnow(){const host=document.getElementById('snow');for(let i=0;i<26;i++){const f=document.createElement('i');f.className='flake';f.textContent='❄';f.style.left=Math.random()*100+'%';f.style.opacity=.15+Math.random()*.4;f.style.fontSize=8+Math.random()*10+'px';f.style.animationDuration=9+Math.random()*15+'s';f.style.animationDelay=-Math.random()*20+'s';host.appendChild(f)}}
-function toggleMusic(){if(musicOn){musicOn=false;clearInterval(musicTimer);if(audioCtx)audioCtx.suspend();document.getElementById('soundBtn').textContent='♫';toast('Музыка выключена');return}try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();audioCtx.resume();musicOn=true;document.getElementById('soundBtn').textContent='♫♪';const notes=[392,493.88,587.33,493.88,440,523.25,659.25,523.25,392,493.88,587.33,659.25];let n=0;musicTimer=setInterval(()=>{if(!musicOn)return;const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();osc.type='sine';osc.frequency.value=notes[n++%notes.length];gain.gain.setValueAtTime(.0001,audioCtx.currentTime);gain.gain.exponentialRampToValueAtTime(.022,audioCtx.currentTime+.07);gain.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.72);osc.connect(gain);gain.connect(audioCtx.destination);osc.start();osc.stop(audioCtx.currentTime+.75)},520);toast('Оригинальная зимняя мелодия включена')}catch(e){toast('Звук недоступен в этом браузере')}}
-function renderIntro(){const s=introSlides[introStep];document.getElementById('introTitle').textContent=s[0];document.getElementById('introText').textContent=s[1];document.querySelectorAll('#introDots i').forEach((d,i)=>d.classList.toggle('on',i===introStep));document.getElementById('introNext').textContent=introStep===introSlides.length-1?'Начать →':'Далее →';document.getElementById('introSkip').style.visibility=introStep===introSlides.length-1?'hidden':'visible'}
-function nextIntro(){if(introStep<introSlides.length-1){introStep++;renderIntro()}else finishIntro()}
-function finishIntro(){document.getElementById('intro').classList.remove('show');checkAccess()}
-async function init(){makeSnow();document.getElementById('rocketBest').textContent=rocketBest.toFixed(2)+'×';document.getElementById('mineBest').textContent=mineBest+' найдено';renderShop();newMines();if(!tg||!initData){showGate('Открой Mini App через кнопку в Telegram-боте, чтобы войти и проверить подписку.');return}document.getElementById('intro').classList.add('show');renderIntro()}
-init();
+const CHANNEL_NAME="giftneon";
+async function checkAccess(){
+ try{
+  if(!initData){$("gateText").textContent="Открой LUCKY BOX через Telegram-бота командой /start.";return;}
+  const data=await api("/api/access");
+  if(data.blocked){$("gateText").textContent="Доступ к аккаунту ограничен. Обратись в поддержку.";return;}
+  if(!data.ok){$("gateText").textContent=data.error||"Не удалось проверить доступ.";return;}
+  if(!data.subscribed){$("gateText").textContent="Подпишись на @giftneon, затем нажми «Проверить подписку».";return;}
+  me=data.user;isAdmin=data.is_admin;
+  $("nav").style.display="flex";
+  $("gate").classList.remove("active");
+  showPage("home");
+  await loadProfile();
+  if(isAdmin){
+   const b=document.createElement("button");
+   b.className="btn small";b.textContent="⚙ Админ-панель";
+   b.style.marginTop="12px";b.onclick=()=>showPage("admin");
+   $("home").appendChild(b);
+  }
+ }catch(e){$("gateText").textContent=e.message;}
+}
+async function loadProfile(){
+ try{
+  const d=await api("/api/profile");const u=d.user;
+  points=u.points;inventory=u.items||[];money();
+  $("firstName").textContent=u.name||me?.first_name||"игрок";
+  $("homePoints").textContent=points;$("profilePoints").textContent=points;
+  $("homeItems").textContent=inventory.length;$("profileItems").textContent=inventory.length;
+  $("profileName").textContent=u.name||"Игрок";
+  $("profileId").textContent="Telegram ID: "+u.id+(u.username?" • @"+u.username:"");
+  $("homeRank").textContent="—";
+  $("profileStatus").textContent=u.blocked?"Ограничен":"Активен";
+ }catch(e){toast(e.message);}
+}
+async function claimDaily(){
+ try{const d=await api("/api/daily","POST",{});if(d.ok){toast("Получено +"+d.amount+" кристаллов!");await loadProfile();}else toast(d.message);}
+ catch(e){toast(e.message);}
+}
+async function loadCatalog(){
+ try{
+  const d=await api("/api/catalog");
+  const icons={heart:"♡",rose:"✿",bear:"♧",cake:"♙",bouquet:"❀",rocket:"🚀",trophy:"♛",diamond:"◇"};
+  $("shopItems").innerHTML=Object.entries(d.items).map(([id,x])=>`
+   <div class="item"><div class="icon">${icons[id]||"✧"}</div>
+   <div class="info"><b>${x.name}</b><small>${x.price} кристаллов</small></div>
+   <button class="btn small" onclick="buyItem('${id}')">Купить</button></div>`).join("");
+  $("boxes").innerHTML=Object.entries(d.boxes).map(([id,x])=>`
+   <div class="tile" onclick="openBox('${id}')"><span class="art">▣</span>
+   <b>${x.name}</b><small>${x.price} кристаллов</small>
+   <small>Награда: ${d.items[x.item].name}</small></div>`).join("");
+ }catch(e){toast(e.message);}
+}
+async function buyItem(id){
+ try{const d=await api("/api/buy/"+id,"POST",{});toast("Получено: "+d.item);await loadProfile();loadCatalog();}
+ catch(e){toast(e.message);}
+}
+async function openBox(id){
+ try{
+  const d=await api("/api/box/"+id,"POST",{});
+  $("shop").insertAdjacentHTML("afterbegin",`
+   <div class="result" id="boxResult">
+    <div class="prize">✧</div><h2>Бокс открыт!</h2>
+    <p>${d.box}</p><h2 class="success">${d.item}</h2>
+    <button class="btn full" onclick="document.getElementById('boxResult').remove()">Забрать награду</button>
+   </div>`);
+  await loadProfile();renderCollection();
+ }catch(e){toast(e.message);}
+}
+function renderCollection(){
+ const icons={heart:"♡",rose:"✿",bear:"♧",cake:"♙",bouquet:"❀",rocket:"🚀",trophy:"♛",diamond:"◇"};
+ if(!inventory.length){$("collectionItems").innerHTML='<p class="sub">Пока пусто. Загляни в магазин за первым подарком.</p>';return;}
+ $("collectionItems").innerHTML=inventory.map(x=>`
+  <div class="item"><div class="icon">${icons[x.item]||"✧"}</div>
+  <div class="info"><b>${x.item}</b><small>Добавлено в коллекцию</small></div>
+  <span class="tag">OWNED</span></div>`).join("");
+}
+async function loadLeaderboard(){
+ try{
+  const d=await api("/api/leaderboard");
+  $("leaderboardList").innerHTML=d.users.map((u,i)=>`
+   <div class="item"><div class="icon">${i<3?["♛","✧","◇"][i]:i+1}</div>
+   <div class="info"><b>${esc(u.name||"Игрок")}</b><small>${u.username?"@"+esc(u.username):"Участник"}</small></div>
+   <span class="tag">${u.points} ✧</span></div>`).join("")||"Пока нет игроков";
+ }catch(e){toast(e.message);}
+}
+async function redeemPromo(){
+ try{const code=$("promoInput").value.trim();const d=await api("/api/promo/redeem","POST",{code});toast("Промокод! +"+d.amount);$("promoInput").value="";await loadProfile();}
+ catch(e){toast(e.message);}
+}
+async function setNotifications(enabled){
+ try{await api("/api/notifications","POST",{enabled});toast(enabled?"Уведомления включены":"Уведомления выключены");}
+ catch(e){toast(e.message);}
+}
+function helper(text){
+ const t=text.toLowerCase();
+ if(t.includes("бонус")||t.includes("крист"))return "Ежедневный бонус находится на главной странице. Нажми «Забрать +25». Баланс и коллекция видны в профиле.";
+ if(t.includes("подар")||t.includes("магаз"))return "Открой вкладку «Магазин». У каждого предмета указана точная цена, а у боксов заранее показана награда.";
+ if(t.includes("подпис"))return "Для доступа нужна подписка на канал @giftneon. Подпишись и вернись в приложение.";
+ if(t.includes("игр")||t.includes("ракет")||t.includes("мин"))return "Игры находятся на главной странице. Они не используют ставки и не списывают твои накопленные кристаллы.";
+ if(t.includes("промо"))return "Промокод можно активировать в профиле. Каждый код можно использовать один раз.";
+ return "Я передал твой вопрос в поддержку. Администратор сможет ответить тебе лично через бота.";
+}
+async function sendSupport(){
+ const message=$("supportMessage").value.trim();if(!message)return toast("Напиши вопрос");
+ $("helperAnswer").textContent="Помощник: "+helper(message);
+ try{const d=await api("/api/support","POST",{message});$("supportMessage").value="";toast("Обращение №"+d.ticket+" отправлено");}
+ catch(e){toast(e.message);}
+}
+async function rocketStart(){
+ if(rocketTimer)return;
+ rocketValue=1;
+ $("rocketArt").classList.add("fly");
+ $("rocketBtn").textContent="Забрать результат";
+ $("rocketStatus").textContent="Ракета набирает высоту…";
+ rocketTimer=setInterval(()=>{
+  rocketValue+=Math.random()*.11+.025;
+  $("mult").textContent=rocketValue.toFixed(2)+"×";
+  $("rocketProgress").style.width=Math.min(100,rocketValue*12)+"%";
+ },180);
+ $("rocketBtn").onclick=rocketCashout;
+}
+async function rocketCashout(){
+ if(!rocketTimer)return;
+ clearInterval(rocketTimer);rocketTimer=null;
+ $("rocketArt").classList.remove("fly");
+ const score=Math.floor(rocketValue*100);
+ $("rocketStatus").textContent="Результат сохранён!";
+ $("rocketLast").textContent=rocketValue.toFixed(2)+"×";
+ rocketBest=Math.max(rocketBest,rocketValue);
+ $("rocketBest").textContent=rocketBest.toFixed(2)+"×";
+ $("rocketBtn").textContent="Запустить снова";
+ $("rocketBtn").onclick=rocketStart;
+ try{await api("/api/game/record","POST",{game:"Ракета",score});}catch(e){}
+ toast("Рекорд: "+rocketValue.toFixed(2)+"×");
+}
+let mineCells=[],mineOver=false,safe=0;
+function newMines(){
+ mineOver=false;safe=0;mineCells=Array(16).fill(false);
+ while(mineCells.filter(Boolean).length<4)mineCells[Math.floor(Math.random()*16)]=true;
+ $("safeCount").textContent="0 / 12";$("mineScore").textContent="0";
+ $("mineGrid").innerHTML="";
+ for(let i=0;i<16;i++){
+  const b=document.createElement("button");b.className="cell";b.textContent="◇";
+  b.onclick=()=>openMine(i,b);$("mineGrid").appendChild(b);
+ }
+}
+async function openMine(i,b){
+ if(mineOver||b.classList.contains("open")||b.classList.contains("mine"))return;
+ if(mineCells[i]){
+  b.classList.add("mine");b.textContent="✕";mineOver=true;
+  $("rocketStatus").textContent="";toast("Мина! Начни новый раунд. Кристаллы сохранены.");
+  await api(" /api/game/record".trim(),"POST",{game:"Мины",score:safe}).catch(()=>{});
+  document.querySelectorAll(".cell").forEach((x,j)=>{if(mineCells[j]){x.classList.add("mine");x.textContent="✕";}});
+ }else{
+  b.classList.add("open");b.textContent="✧";safe++;
+  $("safeCount").textContent=safe+" / 12";$("mineScore").textContent=safe*10;
+  if(safe===12){mineOver=true;toast("Отлично! Все безопасные клетки найдены.");await api("/api/game/record","POST",{game:"Мины",score:safe*10}).catch(()=>{});}
+ }
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+async function loadAdmin(){
+ try{
+  const d=await api("/api/admin/summary");
+  $("aUsers").textContent=d.users;$("aPoints").textContent=d.points;$("aTickets").textContent=d.tickets;
+ }catch(e){toast(e.message);}
+}
+async function searchUsers(){
+ try{
+  const q=$("userSearch").value.trim();
+  const d=await api("/api/admin/users?q="+encodeURIComponent(q));
+  $("userResults").innerHTML=d.users.map(u=>`
+   <div class="adminuser"><b>${esc(u.name||"Игрок")}</b> • ${u.id}<br>
+   <span class="muted">@${esc(u.username||"нет username")} • ${u.points} ✧</span><br>
+   <button class="btn small" onclick="viewUser(${u.id})">Подробнее</button></div>`).join("")||"Никого не найдено";
+ }catch(e){toast(e.message);}
+}
+async function viewUser(uid){
+ try{
+  const u=await api("/api/admin/user/"+uid);
+  $("messageUserId").value=uid;
+  $("userDetails").innerHTML=`
+   <div class="adminuser"><h3>${esc(u.name||"Игрок")} • ${u.id}</h3>
+   <p>@${esc(u.username||"нет username")}<br>Баланс: <b>${u.points}</b><br>
+   Регистрация: ${esc(u.joined)}<br>Последняя активность: ${esc(u.last_seen)}<br>
+   Статус: ${u.blocked?"Заблокирован":"Активен"}</p>
+   <div class="row">
+    <input id="changeAmount" type="number" placeholder="± кристаллы">
+    <button class="btn small" onclick="changePoints(${uid})">Изменить</button>
+   </div>
+   <input id="changeReason" placeholder="Причина изменения баланса">
+   <div class="row">
+    <button class="btn small red" onclick="blockUser(${uid},true)">Блокировать</button>
+    <button class="btn small secondary" onclick="blockUser(${uid},false)">Разблокировать</button>
+   </div>
+   <h3 style="margin-top:15px">Коллекция</h3>
+   ${u.items.map(x=>esc(x.item)).join(", ")||"Пусто"}
+   <h3 style="margin-top:15px">История активности в LUCKY BOX</h3>
+   ${u.activity.map(x=>`<p class="smalltext">${esc(x.created)} — ${esc(x.action)}: ${esc(x.details)}</p>`).join("")||"Нет записей"}
+   </div>`;
+ }catch(e){toast(e.message);}
+}
+async function changePoints(uid){
+ try{
+  const amount=Number($("changeAmount").value),reason=$("changeReason").value;
+  await api("/api/admin/points","POST",{user_id:uid,amount,reason});
+  toast("Баланс изменён");viewUser(uid);loadAdmin();
+ }catch(e){toast(e.message);}
+}
+async function blockUser(uid,blocked){
+ try{await api("/api/admin/block","POST",{user_id:uid,blocked});toast(blocked?"Пользователь заблокирован":"Пользователь разблокирован");viewUser(uid);}
+ catch(e){toast(e.message);}
+}
+async function sendAdminMessage(){
+ try{
+  await api("/api/admin/message","POST",{
+   user_id:Number($("messageUserId").value),message:$("adminMessage").value
+  });
+  $("adminMessage").value="";toast("Сообщение отправлено");
+ }catch(e){toast(e.message);}
+}
+async function broadcast(){
+ try{
+  const d=await api("/api/admin/broadcast","POST",{message:$("broadcastText").value});
+  toast("Отправлено: "+d.sent);$("broadcastText").value="";
+ }catch(e){toast(e.message);}
+}
+async function createPromo(){
+ try{
+  await api("/api/admin/promo","POST",{
+   code:$("newPromo").value,amount:Number($("promoAmount").value),uses:Number($("promoUses").value)
+  });
+  toast("Промокод создан");
+ }catch(e){toast(e.message);}
+}
+async function loadTickets(){
+ try{
+  const d=await api("/api/admin/support");
+  $("ticketsList").innerHTML=d.tickets.map(t=>`
+   <div class="adminuser"><b>Заявка #${t.id}</b> • ID ${t.user_id}
+   <p>${esc(t.message)}</p><small class="muted">${esc(t.status)} • ${esc(t.created)}</small>
+   <textarea id="answer${t.id}" placeholder="Ответ пользователю"></textarea>
+   <button class="btn small full" onclick="replyTicket(${t.id})">Ответить от имени бота</button></div>`).join("")||"Обращений пока нет";
+ }catch(e){toast(e.message);}
+}
+async function replyTicket(id){
+ try{
+  await api("/api/admin/reply","POST",{ticket_id:id,answer:$("answer"+id).value});
+  toast("Ответ отправлен");loadTickets();loadAdmin();
+ }catch(e){toast(e.message);}
+}
+checkAccess();
+if(!mineCells.length)newMines();
 </script>
 </body>
 </html>
