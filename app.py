@@ -73,14 +73,11 @@ async def give(message: Message):
         await message.answer("Баланс пополнен." if cur.rowcount else "Пользователь не найден.")
     except Exception:
         await message.answer("Формат: /give USER_ID POINTS")
-
-@app.get("/", response_class=HTMLResponse)
+@app.get("/")
 async def index():
-   from pathlib import Path
     with open(Path(__file__).parent / "static" / "index.html", encoding="utf-8") as f:
         return f.read()
-
-@app.get("/api/profile")
+        @app.get("/api/profile")
 async def profile(request: Request):
     # For production, validate Telegram WebApp initData on the server before trusting user identity.
     # This starter deliberately refuses unsigned browser identities.
