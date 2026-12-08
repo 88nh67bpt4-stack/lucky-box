@@ -1,3 +1,5 @@
-aiogram>=3.4,<4
-fastapi>=0.110
-uvicorn[standard]>=0.27
+fastapi
+uvicorn
+aiogram
+httpx
+pydantic
