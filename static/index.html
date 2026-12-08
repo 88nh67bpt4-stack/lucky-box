@@ -3,624 +3,665 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#090812">
+<meta name="theme-color" content="#0b0914">
 <title>LUCKY BOX</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{
- --bg:#090812;--panel:#151321;--panel2:#1c192b;--line:#302a43;
- --text:#f8f5ff;--muted:#aaa4bd;--pink:#ff4fa1;--violet:#9b72ff;
- --cyan:#62e7ef;--gold:#ffd477;--green:#66e2ad;--red:#ff667f;
+ --bg:#0b0914;--panel:#171423;--panel2:#211b31;--line:#342b48;
+ --text:#fbf8ff;--muted:#aaa2ba;--pink:#ff6eb5;--purple:#a77aff;
+ --cyan:#74e8e6;--gold:#ffd68a;--green:#71e3b0;--red:#ff7188;
 }
 *{box-sizing:border-box}
 body{
- margin:0;background:
- radial-gradient(ellipse at 10% -10%,#39204f 0,transparent 38%),
- radial-gradient(ellipse at 100% 10%,#182c48 0,transparent 34%),var(--bg);
- color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
- min-height:100vh;padding-bottom:92px;
+ margin:0;color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ background:radial-gradient(ellipse at 10% 0%,#352044 0,transparent 34%),
+ radial-gradient(ellipse at 100% 25%,#142d3d 0,transparent 30%),var(--bg);
+ min-height:100vh;padding-bottom:94px
 }
 button,input,textarea{font:inherit}
 button{cursor:pointer}
-#app{max-width:650px;margin:auto;padding:18px 15px 30px}
-.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 22px}
-.brand{display:flex;align-items:center;gap:10px}
+#app{max-width:650px;margin:auto;padding:17px 15px 30px}
+.top{display:flex;justify-content:space-between;align-items:center;margin:3px 0 20px}
+.brand{display:flex;gap:10px;align-items:center}
 .logo{
- width:42px;height:42px;border-radius:14px;display:grid;place-items:center;
- background:linear-gradient(140deg,var(--pink),var(--violet));
- box-shadow:0 7px 25px #a044b455;font-size:21px;font-weight:900
+ width:43px;height:43px;border-radius:15px;display:grid;place-items:center;
+ background:linear-gradient(140deg,#ff75b6,#8d66f5);font-size:20px;font-weight:900;
+ box-shadow:0 6px 24px #b04eaa55
 }
-.brand b{font-size:17px;letter-spacing:1.7px}
-.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:3px}
+.brand b{font-size:16px;letter-spacing:1.6px}
+.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:2px;margin-top:4px}
 .balance{
- border:1px solid #6e5792;background:#211a32;border-radius:15px;padding:10px 13px;
- display:flex;align-items:center;gap:8px;font-weight:800
+ display:flex;gap:7px;align-items:center;padding:10px 13px;border-radius:14px;
+ border:1px solid #59466f;background:#211a30;font-weight:850
 }
-.crystal{color:var(--cyan);font-size:17px}
-.page{display:none;animation:appear .25s ease}
+.balance span:first-child{color:var(--cyan);font-size:18px}
+.page{display:none;animation:fade .25s ease}
 .page.active{display:block}
-@keyframes appear{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
-h1{font-size:25px;margin:0 0 6px;letter-spacing:-.7px}
-h2{font-size:18px;margin:0 0 13px}
+@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+h1{font-size:25px;letter-spacing:-.7px;margin:0 0 6px}
+h2{font-size:17px;margin:0 0 12px}
 h3{font-size:14px;margin:0 0 7px}
-.sub{color:var(--muted);font-size:12px;line-height:1.5}
+.sub{font-size:12px;color:var(--muted);line-height:1.55}
 .card{
- background:linear-gradient(145deg,#1b1829,#12111d);
- border:1px solid var(--line);border-radius:20px;padding:17px;margin:13px 0;
- box-shadow:0 12px 35px #0002
+ background:linear-gradient(145deg,#1d192b,#14121e);
+ border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;
+ box-shadow:0 10px 30px #0002
 }
-.hero{
- position:relative;overflow:hidden;min-height:160px;padding:21px;
- background:linear-gradient(115deg,#432052,#28204d 55%,#17394a);
- border:1px solid #75528c;border-radius:23px;margin-bottom:15px
+.welcome{
+ position:relative;overflow:hidden;border-radius:23px;padding:21px;
+ min-height:185px;margin-bottom:14px;
+ background:linear-gradient(115deg,#48264f,#32214f 55%,#17414c);
+ border:1px solid #765b91
 }
-.hero:after{
- content:"✦";position:absolute;right:25px;top:20px;font-size:75px;color:#ffffff18;
- text-shadow:0 0 35px #fff
+.welcome:before{
+ content:"";position:absolute;width:170px;height:170px;right:-35px;top:15px;
+ border-radius:50%;border:1px solid #ffffff20;box-shadow:0 0 0 18px #ffffff08,0 0 0 38px #ffffff05
 }
-.hero h1{max-width:270px;font-size:25px}
-.hero p{max-width:260px;color:#ded4ee;font-size:12px;line-height:1.5}
-.pill{
- display:inline-flex;padding:6px 10px;border-radius:30px;background:#ffffff15;
- color:#f4d8ff;font-size:10px;font-weight:800;letter-spacing:1px
-}
+.welcome-art{position:absolute;right:22px;bottom:18px;font-size:55px;filter:drop-shadow(0 0 15px #ffb7df)}
+.welcome h1{font-size:26px;max-width:270px;margin-top:12px}
+.welcome p{font-size:12px;line-height:1.5;color:#e7d9ef;max-width:270px}
+.eyebrow{font-size:9px;letter-spacing:1.8px;font-weight:900;color:#f8c9ef}
 .btn{
  border:0;border-radius:13px;padding:12px 15px;color:white;font-weight:800;
- background:linear-gradient(110deg,#a45eff,#e34eaa);box-shadow:0 7px 18px #9b4be533;
+ background:linear-gradient(110deg,#a46cff,#e45fae);box-shadow:0 6px 18px #9b4be533
 }
 .btn:active{transform:scale(.98)}
-.btn.secondary{background:#29243a;border:1px solid #48405d;box-shadow:none}
-.btn.cyan{background:linear-gradient(110deg,#258eaa,#56d9d7);color:#06181d}
-.btn.red{background:linear-gradient(110deg,#b93859,#ff667f)}
-.btn.gold{background:linear-gradient(110deg,#bd8637,#f6d17b);color:#271b0b}
+.btn.secondary{background:#2a2439;border:1px solid #49405e;box-shadow:none}
+.btn.cyan{background:linear-gradient(110deg,#268d9e,#70e1d5);color:#092126}
+.btn.gold{background:linear-gradient(110deg,#bd873b,#f5d58d);color:#2c1e0a}
+.btn.red{background:linear-gradient(110deg,#b83d5e,#ff7188)}
 .btn.full{width:100%}
-.btn.small{padding:9px 11px;font-size:12px}
+.btn.small{padding:9px 11px;font-size:11px}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .tile{
- background:linear-gradient(145deg,#201b31,#151321);border:1px solid var(--line);
- border-radius:17px;padding:15px;min-height:115px;cursor:pointer;position:relative;overflow:hidden
+ border:1px solid var(--line);border-radius:17px;padding:14px;
+ background:linear-gradient(145deg,#211c30,#151320);min-height:115px;
+ position:relative;overflow:hidden
 }
 .tile:active{transform:scale(.985)}
-.tile .art{font-size:27px;margin-bottom:9px;display:block}
-.tile b{font-size:13px}
-.tile small{display:block;color:var(--muted);font-size:10px;margin-top:5px;line-height:1.4}
+.tile b{font-size:13px;display:block;margin-top:8px}
+.tile small{font-size:10px;color:var(--muted);line-height:1.4;display:block;margin-top:5px}
+.art{height:39px;width:43px;display:grid;place-items:center}
+.art svg{width:39px;height:39px;overflow:visible}
 .section-head{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
-.section-head span{font-size:11px;color:var(--muted)}
+.section-head span{font-size:10px;color:var(--muted)}
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#211d30;border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat{background:#211c30;border:1px solid var(--line);border-radius:14px;padding:11px}
 .stat b{font-size:18px;display:block}
 .stat small{font-size:10px;color:var(--muted)}
-.progress{height:7px;background:#393248;border-radius:20px;overflow:hidden;margin:12px 0}
-.progress i{height:100%;display:block;background:linear-gradient(90deg,var(--pink),var(--cyan));width:0%;transition:width .3s}
+.row{display:flex;gap:9px;align-items:center}
+.row>*{flex:1;min-width:0}
+.progress{height:7px;background:#393249;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress i{height:100%;display:block;width:0;background:linear-gradient(90deg,var(--pink),var(--cyan));transition:width .3s}
 .nav{
- position:fixed;bottom:0;left:0;right:0;z-index:10;padding:9px 8px calc(9px + env(safe-area-inset-bottom));
- background:#100e19ed;backdrop-filter:blur(18px);border-top:1px solid #302a43;
- display:flex;justify-content:center;gap:4px
+ position:fixed;bottom:0;left:0;right:0;z-index:10;
+ padding:9px 7px calc(9px + env(safe-area-inset-bottom));
+ display:flex;justify-content:center;gap:3px;background:#100e19ed;
+ backdrop-filter:blur(18px);border-top:1px solid #302a43
 }
-.nav button{
- border:0;background:transparent;color:#8e879f;flex:1;max-width:100px;
- padding:8px 3px;border-radius:12px;font-size:10px
-}
-.nav button span{display:block;font-size:19px;margin-bottom:4px}
-.nav button.active{background:#2b203c;color:#ff8fcb}
+.nav button{flex:1;max-width:100px;border:0;background:transparent;color:#928ba2;padding:7px 2px;border-radius:12px;font-size:9px}
+.nav button .navicon{height:23px;display:grid;place-items:center;margin-bottom:3px}
+.nav button svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8}
+.nav button.active{background:#2c213d;color:#ff9dcc}
 input,textarea{
- width:100%;background:#0e0c17;border:1px solid #3a334d;border-radius:12px;
- padding:12px;color:white;outline:none;margin:7px 0
+ width:100%;background:#0f0d18;border:1px solid #403650;border-radius:12px;
+ padding:12px;color:white;outline:none;margin:6px 0
 }
 textarea{min-height:85px;resize:vertical}
-.row{display:flex;align-items:center;gap:9px}
-.row>*{flex:1}
-.item{
- display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #302a43
-}
+.item{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #302a43}
 .item:last-child{border:0}
-.item .icon{width:43px;height:43px;display:grid;place-items:center;background:#29223b;border-radius:13px;font-size:23px}
+.item .product-art{width:45px;height:45px;border-radius:14px;background:#29223b;display:grid;place-items:center}
+.product-art svg{width:32px;height:32px}
 .item .info{flex:1}
-.item .info b{font-size:13px;display:block}
+.item .info b{font-size:12px;display:block}
 .item .info small{font-size:10px;color:var(--muted)}
 .tag{font-size:10px;color:var(--gold);font-weight:800}
-.gamebox{
- min-height:225px;border-radius:20px;border:1px solid #56436e;
- background:radial-gradient(ellipse at 50% 80%,#4a225e,#151324 70%);
- display:flex;flex-direction:column;align-items:center;justify-content:center;
- overflow:hidden;position:relative;padding:20px
-}
-.rocket{font-size:60px;filter:drop-shadow(0 0 18px #ff8bce);transition:transform .2s}
-.rocket.fly{animation:fly .8s infinite alternate ease-in-out}
-@keyframes fly{to{transform:translate(8px,-15px) rotate(12deg)}}
-.mult{font-size:38px;font-weight:900;color:var(--gold);margin:8px}
-.cellgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}
-.cell{
- aspect-ratio:1;border:1px solid #4b3d62;border-radius:12px;
- background:linear-gradient(145deg,#302747,#1c192b);color:#fff;font-size:22px
-}
-.cell.open{background:#174d50;border-color:#50c9b5}
-.cell.mine{background:#662b47;border-color:#ff779a}
-.result{
- text-align:center;padding:18px;border-radius:18px;background:#292039;
- animation:appear .3s
-}
-.result .prize{font-size:54px;animation:pop .55s ease}
-@keyframes pop{50%{transform:scale(1.25) rotate(8deg)}}
+.notice{padding:12px;border-radius:13px;background:#28213b;color:#ddd2ef;font-size:11px;line-height:1.5;margin:10px 0}
 .muted{color:var(--muted)}
 .hide{display:none!important}
-.notice{padding:12px;border-radius:13px;background:#28213b;color:#ded2f5;font-size:12px;line-height:1.5;margin:10px 0}
-.success{color:var(--green)}.error{color:var(--red)}
+.game-stage{
+ border:1px solid #514166;border-radius:20px;padding:18px;
+ background:radial-gradient(ellipse at 50% 0%,#49305e,#171423 72%);
+ margin:14px 0
+}
+.game-center{text-align:center;padding:16px 5px}
+.big-symbol{font-size:55px;filter:drop-shadow(0 0 15px #d17cff)}
+.game-title{font-size:32px;font-weight:900;color:var(--gold);margin:10px}
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:15px 0}
+.memory-card{
+ aspect-ratio:1;border:1px solid #514467;border-radius:12px;background:#29223b;
+ color:white;font-size:25px;font-weight:800
+}
+.memory-card.open{background:#49345c;border-color:#c17bdf}
+.memory-card.done{background:#1c5148;border-color:#62d6ac}
+.reaction-pad{
+ width:100%;min-height:165px;border:1px solid #59476d;border-radius:18px;
+ background:linear-gradient(145deg,#332449,#1b1728);color:white;font-size:18px;font-weight:850
+}
+.reaction-pad.ready{background:linear-gradient(145deg,#17654f,#153b3c)}
+.reaction-pad.wait{background:linear-gradient(145deg,#71314c,#321b34)}
+.quiz-option{
+ width:100%;text-align:left;margin:5px 0;padding:13px;border:1px solid #463a5c;
+ background:#211b30;color:white;border-radius:12px
+}
+.quiz-option:active{background:#45305c}
+.result{text-align:center;padding:18px;border-radius:18px;background:#292039;animation:fade .3s}
+.result .prize{font-size:52px;animation:pop .5s}
+@keyframes pop{50%{transform:scale(1.25) rotate(8deg)}}
+.box-visual{
+ width:100%;height:115px;display:grid;place-items:center;
+ background:radial-gradient(ellipse,#57335f,#1b1729 68%);border-radius:17px;
+ border:1px solid #60456f;margin:10px 0
+}
+.box-visual svg{width:100px;height:100px;animation:float 2.4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-7px) rotate(2deg)}}
+.adminbox{border-color:#71568c;background:linear-gradient(145deg,#241a32,#171320)}
+.adminuser{padding:12px;border-radius:12px;background:#211d30;margin:8px 0;font-size:12px;overflow-wrap:anywhere}
+.smalltext{font-size:10px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
 #toast{
  position:fixed;z-index:30;bottom:95px;left:50%;transform:translateX(-50%);
- background:#302742;border:1px solid #66527d;padding:12px 18px;border-radius:13px;
+ background:#302742;border:1px solid #66527d;padding:12px 17px;border-radius:13px;
  font-size:12px;display:none;max-width:90%;text-align:center
 }
-.adminbox{border:1px solid #72568c;background:#21182e}
-.adminuser{padding:12px;border-radius:12px;background:#211d30;margin:8px 0;font-size:12px}
-.smalltext{font-size:11px;color:var(--muted);line-height:1.5;overflow-wrap:anywhere}
-@media(min-width:600px){#app{padding-top:25px}.hero{min-height:180px}}
+.footer-credit{text-align:center;color:#706980;font-size:9px;letter-spacing:1.4px;margin:25px 0 6px}
+@media(min-width:600px){#app{padding-top:24px}.welcome{min-height:200px}}
 </style>
 </head>
 <body>
 <div id="app">
- <header class="top">
-  <div class="brand">
-   <div class="logo">L</div>
-   <div><b>LUCKY BOX</b><small>YOUR GIFT WORLD</small></div>
-  </div>
-  <div class="balance"><span class="crystal">✧</span><span id="balance">—</span></div>
- </header>
+<header class="top">
+ <div class="brand"><div class="logo">L</div><div><b>LUCKY BOX</b><small>YOUR LITTLE UNIVERSE</small></div></div>
+ <div class="balance"><span>✧</span><span id="balance">0</span></div>
+</header>
 
- <section id="gate" class="page active">
-  <div class="hero">
-   <span class="pill">WELCOME</span>
-   <h1>Твоя коллекция начинается здесь</h1>
-   <p>Играй, собирай подарки и открывай новые возможности.</p>
-  </div>
-  <div class="card">
-   <h2>Вход в LUCKY BOX</h2>
-   <p class="sub" id="gateText">Проверяем Telegram и подписку на канал…</p>
-   <button class="btn full" id="subBtn" onclick="openChannel()">Подписаться на канал</button>
-   <button class="btn secondary full" style="margin-top:9px" onclick="checkAccess()">Проверить подписку</button>
-  </div>
- </section>
+<section id="gate" class="page active">
+ <div class="welcome">
+  <div class="eyebrow">WELCOME TO YOUR WORLD</div>
+  <h1>Маленькие радости. Большая коллекция.</h1>
+  <p>Играй, открывай подарки и собирай свою уникальную коллекцию.</p>
+  <div class="welcome-art">🎁</div>
+ </div>
+ <div class="card">
+  <h2>Добро пожаловать!</h2>
+  <p class="sub" id="gateText">Подключаем приложение и проверяем подписку…</p>
+  <button class="btn full" onclick="openChannel()">Подписаться на @giftneon</button>
+  <button class="btn secondary full" style="margin-top:8px" onclick="checkAccess()">Я подписался — проверить</button>
+ </div>
+</section>
 
- <section id="home" class="page">
-  <div class="hero">
-   <span class="pill">LUCKY BOX • CLUB</span>
-   <h1>Привет, <span id="firstName">игрок</span>!</h1>
-   <p>Твоя игровая зона. Забирай бонус, пробуй игры и пополняй коллекцию.</p>
-   <button class="btn small gold" onclick="claimDaily()">✧ Забрать +25</button>
-  </div>
-  <div class="statrow">
-   <div class="stat"><b id="homePoints">0</b><small>Кристаллы</small></div>
-   <div class="stat"><b id="homeItems">0</b><small>Подарки</small></div>
-   <div class="stat"><b id="homeRank">—</b><small>Место в топе</small></div>
-  </div>
-  <div class="section-head"><h2>Быстрый старт</h2><span>выбери раздел</span></div>
-  <div class="grid">
-   <div class="tile" onclick="showPage('rocket')"><span class="art">🚀</span><b>Ракета</b><small>Проверь свой рекорд</small></div>
-   <div class="tile" onclick="showPage('mines')"><span class="art">◇</span><b>Мины</b><small>Найди безопасные клетки</small></div>
-   <div class="tile" onclick="showPage('shop')"><span class="art">✧</span><b>Магазин</b><small>Подарки и боксы</small></div>
-   <div class="tile" onclick="showPage('collection')"><span class="art">▣</span><b>Коллекция</b><small>Все твои предметы</small></div>
-  </div>
-  <div class="card">
-   <div class="section-head" style="margin:0 0 8px"><h2>Твой прогресс</h2><span>ежедневная серия</span></div>
-   <p class="sub">Заглядывай каждый день, забирай бонусы и собирай коллекцию.</p>
-   <button class="btn secondary full" onclick="showPage('profile')">Открыть профиль</button>
-  </div>
- </section>
+<section id="home" class="page">
+ <div class="welcome">
+  <div class="eyebrow">ТВОЁ ПРОСТРАНСТВО</div>
+  <h1>С возвращением, <span id="firstName">игрок</span>!</h1>
+  <p>Здесь тебя ждут игры, подарки и ежедневные сюрпризы.</p>
+  <div class="welcome-art">✧</div>
+  <button class="btn gold small" onclick="claimDaily()">Забрать +25 ✧</button>
+ </div>
 
- <section id="rocket" class="page">
-  <h1>🚀 Ракета</h1><p class="sub">Набирай множитель и устанавливай личный рекорд. Кристаллы не ставятся и не теряются.</p>
-  <div class="gamebox">
-   <div class="rocket" id="rocketArt">🚀</div>
-   <div class="mult" id="mult">1.00×</div>
-   <div class="sub" id="rocketStatus">Готов к запуску?</div>
-  </div>
-  <div class="progress"><i id="rocketProgress"></i></div>
-  <button class="btn full" id="rocketBtn" onclick="rocketStart()">Запустить ракету</button>
-  <div class="card">
-   <div class="row"><div><small class="muted">Твой рекорд</small><h2 id="rocketBest">0.00×</h2></div><div><small class="muted">Последний результат</small><h2 id="rocketLast">—</h2></div></div>
-  </div>
-  <button class="btn secondary full" onclick="showPage('home')">Назад</button>
- </section>
+ <div class="statrow">
+  <div class="stat"><b id="homePoints">0</b><small>Кристаллы</small></div>
+  <div class="stat"><b id="homeItems">0</b><small>Предметы</small></div>
+  <div class="stat"><b id="homeRank">—</b><small>Место в топе</small></div>
+ </div>
 
- <section id="mines" class="page">
-  <h1>◇ Мины</h1><p class="sub">Открывай клетки, избегай мин и улучшай свой результат. Здесь нет ставок и потери кристаллов.</p>
-  <div class="card">
-   <div class="row"><div><small class="muted">Безопасные клетки</small><h2 id="safeCount">0 / 12</h2></div><div><small class="muted">Результат</small><h2 id="mineScore">0</h2></div></div>
-   <div class="cellgrid" id="mineGrid"></div>
-   <button class="btn full" onclick="newMines()">Новая игра</button>
+ <div class="card">
+  <div class="row">
+   <div style="flex:1"><h2>Ежедневный подарок</h2><p class="sub">Один бесплатный бокс каждый день.</p></div>
+   <div style="font-size:34px">🎁</div>
   </div>
-  <button class="btn secondary full" onclick="showPage('home')">Назад</button>
- </section>
+  <button class="btn full" onclick="dailyBox()">Открыть бесплатный бокс</button>
+ </div>
 
- <section id="shop" class="page">
-  <h1>Магазин</h1><p class="sub">Покупай предметы по фиксированной цене. Содержимое боксов показано заранее.</p>
-  <div class="section-head"><h2>Подарки</h2><span>фиксированная цена</span></div>
-  <div id="shopItems" class="card"></div>
-  <div class="section-head"><h2>Боксы</h2><span>награда известна заранее</span></div>
-  <div id="boxes" class="grid"></div>
-  <div class="notice">Перед покупкой ты видишь точную награду. В LUCKY BOX нет скрытых шансов выпадения.</div>
- </section>
+ <div class="section-head"><h2>Игровая зона</h2><span>награды каждый день</span></div>
+ <div class="grid">
+  <div class="tile" onclick="showPage('memory')"><div class="art"><svg viewBox="0 0 48 48"><rect x="5" y="7" width="17" height="17" rx="5" fill="#ff8abf"/><rect x="26" y="7" width="17" height="17" rx="5" fill="#a88aff"/><rect x="5" y="27" width="17" height="15" rx="5" fill="#77d9e2"/><rect x="26" y="27" width="17" height="15" rx="5" fill="#ffd17a"/></svg></div><b>Память</b><small>Найди все пары карточек</small></div>
+  <div class="tile" onclick="showPage('reaction')"><div class="art"><svg viewBox="0 0 48 48"><path d="M24 4 29 18 44 24 29 29 24 44 18 29 4 24 18 18Z" fill="#ffd17a"/><circle cx="24" cy="24" r="5" fill="#fff"/></svg></div><b>Реакция</b><small>Проверь скорость ответа</small></div>
+  <div class="tile" onclick="showPage('quiz')"><div class="art"><svg viewBox="0 0 48 48"><path d="M24 5a19 19 0 1 0 0 38 19 19 0 0 0 0-38" fill="#9c80ff"/><path d="M19 18a5 5 0 1 1 9 3c-3 3-4 4-4 7" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="24" cy="34" r="2" fill="#fff"/></svg></div><b>Викторина</b><small>Ответь на вопросы</small></div>
+  <div class="tile" onclick="showPage('focus')"><div class="art"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="19" fill="#64d8c4"/><circle cx="24" cy="24" r="11" fill="none" stroke="#153e42" stroke-width="3"/><circle cx="24" cy="24" r="4" fill="#153e42"/></svg></div><b>Внимательность</b><small>Найди отличающийся знак</small></div>
+ </div>
 
- <section id="collection" class="page">
-  <h1>Коллекция</h1><p class="sub">Все предметы, которые ты получил.</p>
-  <div class="card" id="collectionItems"></div>
- </section>
+ <div class="section-head"><h2>Твоя коллекция</h2><span onclick="showPage('collection')">Открыть →</span></div>
+ <div class="card"><p class="sub">Собирай красивые предметы, пополняй коллекцию и показывай свой прогресс.</p><button class="btn secondary full" onclick="showPage('shop')">Перейти в магазин</button></div>
+ <div class="footer-credit">CREATED BY SЁMA SKYLIGHT</div>
+</section>
 
- <section id="leaderboard" class="page">
-  <h1>Таблица лидеров</h1><p class="sub">Рейтинг игроков по количеству кристаллов.</p>
-  <div class="card" id="leaderboardList">Загрузка…</div>
- </section>
+<section id="memory" class="page">
+ <h1>Память</h1><p class="sub">Найди все одинаковые пары. Переворачивай по две карточки за ход.</p>
+ <div class="game-stage">
+  <div class="row"><div><small class="muted">Ходы</small><h2 id="memoryMoves">0</h2></div><div><small class="muted">Пары</small><h2 id="memoryPairs">0 / 6</h2></div></div>
+  <div class="memory-grid" id="memoryGrid"></div>
+  <button class="btn secondary full" onclick="startMemory()">Новая игра</button>
+  <p class="sub" id="memoryStatus">За первое прохождение сегодня — 3 кристалла.</p>
+ </div>
+ <button class="btn secondary full" onclick="showPage('home')">Назад</button>
+</section>
 
- <section id="profile" class="page">
-  <h1>Профиль</h1>
-  <div class="card">
-   <h2 id="profileName">Игрок</h2>
-   <p class="sub" id="profileId"></p>
-   <div class="statrow">
-    <div class="stat"><b id="profilePoints">0</b><small>Кристаллы</small></div>
-    <div class="stat"><b id="profileItems">0</b><small>Предметы</small></div>
-    <div class="stat"><b id="profileStatus">Активен</b><small>Статус</small></div>
-   </div>
-  </div>
-  <div class="card">
-   <h2>Уведомления</h2><p class="sub">Получай личные новости LUCKY BOX. Включение добровольное.</p>
-   <div class="row">
-    <button class="btn small" onclick="setNotifications(true)">Включить</button>
-    <button class="btn secondary small" onclick="setNotifications(false)">Выключить</button>
-   </div>
-  </div>
-  <div class="card">
-   <h2>Промокод</h2>
-   <input id="promoInput" placeholder="Введи промокод">
-   <button class="btn full" onclick="redeemPromo()">Активировать</button>
-  </div>
-  <div class="card">
-   <h2>Поддержка</h2>
-   <p class="sub">Помощник подскажет по основным функциям. Если вопрос сложный, он отправится администратору.</p>
-   <textarea id="supportMessage" placeholder="Опиши свой вопрос…"></textarea>
-   <button class="btn full" onclick="sendSupport()">Отправить в поддержку</button>
-   <div class="notice" id="helperAnswer">Помощник: привет! Могу подсказать, как получить бонус, купить подарок или найти коллекцию.</div>
-   <div class="smalltext">Помощник отвечает на частые вопросы по правилам приложения. Сложные обращения читает администратор.</div>
-  </div>
-  <button class="btn secondary full" onclick="showPage('home')">На главную</button>
- </section>
+<section id="reaction" class="page">
+ <h1>Реакция</h1><p class="sub">Нажми кнопку, когда она станет зелёной. Не нажимай раньше времени.</p>
+ <div class="game-stage">
+  <div class="game-center"><div class="big-symbol">⚡</div><h2 id="reactionTitle">Готов проверить реакцию?</h2><p class="sub" id="reactionInfo">Нажми «Начать» и дождись зелёного сигнала.</p></div>
+  <button class="reaction-pad" id="reactionPad" onclick="reactionTap()">Начать</button>
+  <p class="sub" id="reactionResult"></p>
+ </div>
+ <button class="btn secondary full" onclick="showPage('home')">Назад</button>
+</section>
 
- <section id="admin" class="page">
-  <h1>Панель администратора</h1>
-  <p class="sub">Управление пользователями и поддержкой LUCKY BOX.</p>
-  <div class="statrow">
-   <div class="stat"><b id="aUsers">0</b><small>Игроков</small></div>
-   <div class="stat"><b id="aPoints">0</b><small>Кристаллов</small></div>
-   <div class="stat"><b id="aTickets">0</b><small>Обращений</small></div>
-  </div>
-  <div class="card adminbox">
-   <h2>Поиск пользователя</h2>
-   <input id="userSearch" placeholder="Telegram ID, имя или username">
-   <button class="btn full" onclick="searchUsers()">Найти</button>
-   <div id="userResults"></div>
-   <div id="userDetails"></div>
-  </div>
-  <div class="card adminbox">
-   <h2>Личное сообщение</h2>
-   <input id="messageUserId" placeholder="Telegram ID получателя" inputmode="numeric">
-   <textarea id="adminMessage" placeholder="Текст сообщения"></textarea>
-   <button class="btn full" onclick="sendAdminMessage()">Отправить от имени бота</button>
-  </div>
-  <div class="card adminbox">
-   <h2>Рассылка</h2>
-   <p class="sub">Только пользователям, которые добровольно включили уведомления.</p>
-   <textarea id="broadcastText" placeholder="Текст рассылки"></textarea>
-   <button class="btn full" onclick="broadcast()">Отправить рассылку</button>
-  </div>
-  <div class="card adminbox">
-   <h2>Создать промокод</h2>
-   <input id="newPromo" placeholder="Название промокода">
-   <div class="row">
-    <input id="promoAmount" type="number" placeholder="Кристаллы">
-    <input id="promoUses" type="number" placeholder="Активации">
-   </div>
-   <button class="btn full" onclick="createPromo()">Создать промокод</button>
-  </div>
-  <div class="card adminbox">
-   <h2>Обращения в поддержку</h2>
-   <button class="btn secondary full" onclick="loadTickets()">Обновить список</button>
-   <div id="ticketsList"></div>
-  </div>
- </section>
+<section id="quiz" class="page">
+ <h1>Викторина</h1><p class="sub">Проверь эрудицию. Ответь правильно на вопросы раунда.</p>
+ <div class="game-stage">
+  <div class="row"><span class="sub" id="quizProgress">Вопрос 1 из 5</span><span class="tag" id="quizScore">0 баллов</span></div>
+  <h2 id="quizQuestion">Готов начать?</h2>
+  <div id="quizOptions"></div>
+  <p class="sub" id="quizFeedback"></p>
+  <button class="btn full" id="quizStart" onclick="startQuiz()">Начать викторину</button>
+ </div>
+ <button class="btn secondary full" onclick="showPage('home')">Назад</button>
+</section>
+
+<section id="focus" class="page">
+ <h1>Внимательность</h1><p class="sub">Найди символ, который отличается от остальных.</p>
+ <div class="game-stage">
+  <div class="game-center"><h2 id="focusTitle">Готов?</h2><p class="sub" id="focusInfo">Выбери один необычный символ.</p></div>
+  <div class="grid" id="focusGrid"></div>
+  <button class="btn full" style="margin-top:12px" onclick="startFocus()">Новый раунд</button>
+  <p class="sub" id="focusResult"></p>
+ </div>
+ <button class="btn secondary full" onclick="showPage('home')">Назад</button>
+</section>
+
+<section id="shop" class="page">
+ <h1>Магазин</h1><p class="sub">Подарки и боксы с заранее известной наградой.</p>
+ <div class="section-head"><h2>Подарки</h2><span>фиксированные цены</span></div>
+ <div class="card" id="shopItems">Загружаем каталог…</div>
+ <div class="section-head"><h2>Коллекционные боксы</h2><span>награда указана заранее</span></div>
+ <div id="boxes" class="grid"></div>
+ <div class="notice">Каждый бокс содержит указанный предмет. Скрытых вероятностей и ставок нет.</div>
+</section>
+
+<section id="collection" class="page">
+ <h1>Коллекция</h1><p class="sub">Твои подарки и красивые находки.</p>
+ <div class="card" id="collectionItems"></div>
+</section>
+
+<section id="leaderboard" class="page">
+ <h1>Рейтинг игроков</h1><p class="sub">Соревнуйся в активности и собирай кристаллы.</p>
+ <div class="card" id="leaderboardList">Загрузка…</div>
+</section>
+
+<section id="profile" class="page">
+ <h1>Профиль</h1>
+ <div class="card">
+  <h2 id="profileName">Игрок</h2><p class="sub" id="profileId"></p>
+  <div class="statrow"><div class="stat"><b id="profilePoints">0</b><small>Кристаллы</small></div><div class="stat"><b id="profileItems">0</b><small>Предметы</small></div><div class="stat"><b id="profileStatus">Активен</b><small>Статус</small></div></div>
+ </div>
+ <div class="card">
+  <h2>Уведомления</h2><p class="sub">Включай только те сообщения, которые хочешь получать.</p>
+  <div class="row"><button class="btn small" onclick="setNotifications(true)">Включить</button><button class="btn secondary small" onclick="setNotifications(false)">Выключить</button></div>
+ </div>
+ <div class="card">
+  <h2>Промокод</h2><input id="promoInput" placeholder="Введи промокод"><button class="btn full" onclick="redeemPromo()">Активировать</button>
+ </div>
+ <div class="card">
+  <h2>Поддержка</h2><p class="sub">Помощник подскажет по функциям приложения. Если не поможет — отправит вопрос администратору.</p>
+  <textarea id="supportMessage" placeholder="Напиши свой вопрос…"></textarea>
+  <button class="btn full" onclick="sendSupport()">Отправить сообщение</button>
+  <div class="notice" id="helperAnswer">Помощник: привет! Спроси меня про бонусы, игры, магазин или коллекцию.</div>
+ </div>
+ <div class="footer-credit">CREATED BY SЁMA SKYLIGHT</div>
+</section>
+
+<section id="admin" class="page">
+ <h1>Control Center</h1><p class="sub">Администрирование LUCKY BOX</p>
+ <div class="statrow">
+  <div class="stat"><b id="aUsers">0</b><small>Игроки</small></div>
+  <div class="stat"><b id="aPoints">0</b><small>Кристаллы</small></div>
+  <div class="stat"><b id="aTickets">0</b><small>Поддержка</small></div>
+ </div>
+ <div class="card adminbox">
+  <h2>Пользователи</h2>
+  <input id="userSearch" placeholder="Поиск по Telegram ID или имени">
+  <button class="btn full" onclick="searchUsers()">Найти пользователя</button>
+  <div id="userResults"></div><div id="userDetails"></div>
+ </div>
+ <div class="card adminbox">
+  <h2>Личное сообщение</h2>
+  <input id="messageUserId" placeholder="Telegram ID" inputmode="numeric">
+  <textarea id="adminMessage" placeholder="Текст сообщения"></textarea>
+  <button class="btn full" onclick="sendAdminMessage()">Отправить от имени бота</button>
+ </div>
+ <div class="card adminbox">
+  <h2>Рассылка</h2><p class="sub">Только пользователям, включившим уведомления.</p>
+  <textarea id="broadcastText" placeholder="Сообщение для игроков"></textarea>
+  <button class="btn full" onclick="broadcast()">Отправить рассылку</button>
+ </div>
+ <div class="card adminbox">
+  <h2>Промокоды</h2>
+  <input id="newPromo" placeholder="Название промокода">
+  <div class="row"><input id="promoAmount" type="number" placeholder="Кристаллы"><input id="promoUses" type="number" placeholder="Активации"></div>
+  <button class="btn full" onclick="createPromo()">Создать промокод</button>
+ </div>
+ <div class="card adminbox">
+  <h2>Поддержка</h2><button class="btn secondary full" onclick="loadTickets()">Обновить обращения</button>
+  <div id="ticketsList"></div>
+ </div>
+ <div class="footer-credit">LUCKY BOX ADMIN • SЁMA SKYLIGHT</div>
+</section>
 </div>
 
 <nav class="nav" id="nav" style="display:none">
- <button data-page="home" class="active" onclick="showPage('home')"><span>⌂</span>Главная</button>
- <button data-page="shop" onclick="showPage('shop')"><span>✧</span>Магазин</button>
- <button data-page="collection" onclick="showPage('collection')"><span>▣</span>Коллекция</button>
- <button data-page="leaderboard" onclick="showPage('leaderboard')"><span>♛</span>Топ</button>
- <button data-page="profile" onclick="showPage('profile')"><span>◉</span>Профиль</button>
+ <button data-page="home" class="active" onclick="showPage('home')"><div class="navicon"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg></div>Главная</button>
+ <button data-page="shop" onclick="showPage('shop')"><div class="navicon"><svg viewBox="0 0 24 24"><path d="M4 8h16l-1 13H5L4 8Z"/><path d="M8 9V6a4 4 0 0 1 8 0v3"/></svg></div>Магазин</button>
+ <button data-page="collection" onclick="showPage('collection')"><div class="navicon"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></div>Коллекция</button>
+ <button data-page="leaderboard" onclick="showPage('leaderboard')"><div class="navicon"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M7 7H4v2a4 4 0 0 0 4 4M17 7h3v2a4 4 0 0 1-4 4"/></svg></div>Топ</button>
+ <button data-page="profile" onclick="showPage('profile')"><div class="navicon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div>Профиль</button>
 </nav>
 <div id="toast"></div>
 
 <script>
-const tg = window.Telegram?.WebApp;
-if(tg){tg.ready();tg.expand();tg.setHeaderColor("#090812");tg.setBackgroundColor("#090812");}
-const initData = tg?.initData || "";
-let me=null,isAdmin=false,points=0,inventory=[],rocketTimer=null,rocketValue=1,rocketBest=0;
+const tg=window.Telegram?.WebApp;
+if(tg){tg.ready();tg.expand();tg.setHeaderColor("#0b0914");tg.setBackgroundColor("#0b0914");}
+const initData=tg?.initData||"";
 const $=id=>document.getElementById(id);
-const api=async(path,method="GET",body=null)=>{
- const res=await fetch(path,{
-  method,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":initData},
-  body:body?JSON.stringify(body):null
- });
- const data=await res.json().catch(()=>({}));
- if(!res.ok)throw new Error(data.detail||data.error||"Ошибка запроса");
- return data;
+let me=null,isAdmin=false,points=0,inventory=[];
+const CHANNEL="giftneon";
+const API=async(path,method="GET",body=null)=>{
+ const r=await fetch(path,{method,headers:{"Content-Type":"application/json","X-Telegram-Init-Data":initData},body:body?JSON.stringify(body):null});
+ const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(d.detail||d.error||"Ошибка запроса");
+ return d;
 };
-function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600);}
-function money(){ $("balance").textContent=points.toLocaleString("ru-RU");}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2700);}
+function openChannel(){const u="https://t.me/"+CHANNEL;if(tg)tg.openTelegramLink(u);else window.open(u,"_blank");}
 function showPage(id){
  document.querySelectorAll(".page").forEach(x=>x.classList.remove("active"));
  $(id)?.classList.add("active");
  document.querySelectorAll(".nav button").forEach(x=>x.classList.toggle("active",x.dataset.page===id));
- if(id==="leaderboard")loadLeaderboard();
  if(id==="shop")loadCatalog();
  if(id==="collection")renderCollection();
+ if(id==="leaderboard")loadLeaderboard();
  if(id==="admin")loadAdmin();
 }
-function openChannel(){
- const url="https://t.me/"+CHANNEL_NAME;
- if(tg)tg.openTelegramLink(url);else window.open(url,"_blank");
-}
-const CHANNEL_NAME="giftneon";
 async function checkAccess(){
  try{
-  if(!initData){$("gateText").textContent="Открой LUCKY BOX через Telegram-бота командой /start.";return;}
-  const data=await api("/api/access");
-  if(data.blocked){$("gateText").textContent="Доступ к аккаунту ограничен. Обратись в поддержку.";return;}
-  if(!data.ok){$("gateText").textContent=data.error||"Не удалось проверить доступ.";return;}
-  if(!data.subscribed){$("gateText").textContent="Подпишись на @giftneon, затем нажми «Проверить подписку».";return;}
-  me=data.user;isAdmin=data.is_admin;
-  $("nav").style.display="flex";
-  $("gate").classList.remove("active");
-  showPage("home");
-  await loadProfile();
+  if(!initData){$("gateText").textContent="Открой приложение через Telegram-бота командой /start.";return;}
+  const d=await API("/api/access");
+  if(d.blocked){$("gateText").textContent="Доступ к аккаунту ограничен. Обратись к администратору.";return;}
+  if(!d.ok){$("gateText").textContent=d.error||"Не удалось проверить доступ.";return;}
+  if(!d.subscribed){$("gateText").textContent="Подпишись на @giftneon и вернись сюда для проверки.";return;}
+  me=d.user;isAdmin=d.is_admin;
+  $("nav").style.display="flex";showPage("home");await loadProfile();
   if(isAdmin){
-   const b=document.createElement("button");
-   b.className="btn small";b.textContent="⚙ Админ-панель";
-   b.style.marginTop="12px";b.onclick=()=>showPage("admin");
-   $("home").appendChild(b);
+   const b=document.createElement("button");b.className="btn secondary full";b.style.marginTop="12px";
+   b.textContent="⚙ Открыть панель администратора";b.onclick=()=>showPage("admin");$("home").appendChild(b);
   }
  }catch(e){$("gateText").textContent=e.message;}
 }
 async function loadProfile(){
- try{
-  const d=await api("/api/profile");const u=d.user;
-  points=u.points;inventory=u.items||[];money();
-  $("firstName").textContent=u.name||me?.first_name||"игрок";
-  $("homePoints").textContent=points;$("profilePoints").textContent=points;
-  $("homeItems").textContent=inventory.length;$("profileItems").textContent=inventory.length;
-  $("profileName").textContent=u.name||"Игрок";
-  $("profileId").textContent="Telegram ID: "+u.id+(u.username?" • @"+u.username:"");
-  $("homeRank").textContent="—";
-  $("profileStatus").textContent=u.blocked?"Ограничен":"Активен";
- }catch(e){toast(e.message);}
+ const d=await API("/api/profile");const u=d.user;
+ points=u.points;inventory=u.items||[];
+ $("balance").textContent=points.toLocaleString("ru-RU");
+ $("homePoints").textContent=points;$("profilePoints").textContent=points;
+ $("homeItems").textContent=inventory.length;$("profileItems").textContent=inventory.length;
+ $("firstName").textContent=u.name||me?.first_name||"игрок";
+ $("profileName").textContent=u.name||"Игрок";
+ $("profileId").textContent="Telegram ID: "+u.id+(u.username?" • @"+u.username:"");
+ $("profileStatus").textContent=u.blocked?"Ограничен":"Активен";
 }
 async function claimDaily(){
- try{const d=await api("/api/daily","POST",{});if(d.ok){toast("Получено +"+d.amount+" кристаллов!");await loadProfile();}else toast(d.message);}
+ try{const d=await API("/api/daily","POST",{});if(d.ok){toast("Ежедневный бонус: +"+d.amount+" кристаллов");await loadProfile();}else toast(d.message);}
  catch(e){toast(e.message);}
 }
-async function loadCatalog(){
+async function dailyBox(){
  try{
-  const d=await api("/api/catalog");
-  const icons={heart:"♡",rose:"✿",bear:"♧",cake:"♙",bouquet:"❀",rocket:"🚀",trophy:"♛",diamond:"◇"};
-  $("shopItems").innerHTML=Object.entries(d.items).map(([id,x])=>`
-   <div class="item"><div class="icon">${icons[id]||"✧"}</div>
-   <div class="info"><b>${x.name}</b><small>${x.price} кристаллов</small></div>
-   <button class="btn small" onclick="buyItem('${id}')">Купить</button></div>`).join("");
-  $("boxes").innerHTML=Object.entries(d.boxes).map(([id,x])=>`
-   <div class="tile" onclick="openBox('${id}')"><span class="art">▣</span>
-   <b>${x.name}</b><small>${x.price} кристаллов</small>
-   <small>Награда: ${d.items[x.item].name}</small></div>`).join("");
+  const d=await API("/api/daily-box","POST",{});
+  if(!d.ok){toast(d.message);return;}
+  await loadProfile();
+  showReward("Ежедневный подарок","🎁","+"+d.reward+" кристаллов");
  }catch(e){toast(e.message);}
 }
+function showReward(title,icon,reward){
+ const old=$("rewardOverlay");if(old)old.remove();
+ const el=document.createElement("div");el.id="rewardOverlay";el.className="result";
+ el.style.cssText="position:fixed;z-index:50;left:18px;right:18px;top:50%;transform:translateY(-50%);box-shadow:0 20px 80px #000b;border:1px solid #80639c";
+ el.innerHTML=`<div class="prize">${icon}</div><h2>${title}</h2><h2 style="color:#ffd68a">${reward}</h2><button class="btn full" onclick="document.getElementById('rewardOverlay').remove()">Забрать</button>`;
+ document.body.appendChild(el);
+}
+const ICONS={
+ heart:`<svg viewBox="0 0 48 48"><path d="M24 40S5 28 5 16C5 5 19 3 24 14 29 3 43 5 43 16 43 28 24 40 24 40Z" fill="#ff719f" stroke="#ffd1df" stroke-width="2"/><path d="M13 10q7-6 12 1" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/><path d="m17 31 14-14" stroke="#ffd68a" stroke-width="4"/><path d="m14 27 20 7" stroke="#ffd68a" stroke-width="3"/></svg>`,
+ rose:`<svg viewBox="0 0 48 48"><path d="M24 23c-13-1-12-15-3-16 2 6 7 6 8 0 10 3 7 14-5 16Z" fill="#ff5f91"/><path d="M24 22c-13-7-3-17 5-11 1 6-1 9-5 11Z" fill="#ff9ab9"/><path d="M24 22v20m0-8q-13-12-15-3 9 10 15 5m0-6q9-12 15-3-6 11-15 6" fill="#55c995" stroke="#9be7b7" stroke-width="1.5"/></svg>`,
+ bear:`<svg viewBox="0 0 48 48"><circle cx="13" cy="13" r="8" fill="#b98765"/><circle cx="35" cy="13" r="8" fill="#b98765"/><circle cx="13" cy="13" r="4" fill="#f2c6a3"/><circle cx="35" cy="13" r="4" fill="#f2c6a3"/><circle cx="24" cy="25" r="18" fill="#c99570"/><ellipse cx="24" cy="30" rx="9" ry="7" fill="#f4d4b4"/><circle cx="18" cy="22" r="2" fill="#33251f"/><circle cx="30" cy="22" r="2" fill="#33251f"/><path d="M21 29q3 3 6 0" stroke="#6a3f36" stroke-width="2" fill="none"/></svg>`,
+ cake:`<svg viewBox="0 0 48 48"><path d="M7 24h34v16H7z" fill="#f5a9c8"/><path d="M7 24q8-8 17 0 8-8 17 0" fill="#fff0f5"/><path d="M14 24V14m10 10V10m10 14V14" stroke="#ffe28b" stroke-width="3"/><path d="M12 40h24" stroke="#ffd68a" stroke-width="3"/><path d="M14 10q-4-5 0-7 4 3 0 7m10-2q-4-5 0-7 4 3 0 7m10 2q-4-5 0-7 4 3 0 7" fill="#ffbd5e"/></svg>`,
+ bouquet:`<svg viewBox="0 0 48 48"><path d="m14 19 20 0-5 25H19z" fill="#d58bba"/><path d="m14 19 20 0-5 5H19z" fill="#f7c1df"/><circle cx="15" cy="14" r="8" fill="#ff7eac"/><circle cx="31" cy="12" r="8" fill="#ffd27b"/><circle cx="24" cy="6" r="7" fill="#b99aff"/><circle cx="15" cy="14" r="3" fill="#fff0ba"/><circle cx="31" cy="12" r="3" fill="#fff0ba"/><circle cx="24" cy="6" r="3" fill="#fff0ba"/></svg>`,
+ rocket:`<svg viewBox="0 0 48 48"><path d="M24 4Q39 12 33 31L24 40 15 31Q9 12 24 4Z" fill="#9d8cff" stroke="#e1d7ff" stroke-width="2"/><circle cx="24" cy="19" r="5" fill="#9cebf0"/><path d="m15 25-8 10 10-2m16-8 8 10-10-2" fill="#ff8db7"/><path d="M20 37q-2 7 4 9 6-2 4-9" fill="#ffd16d"/></svg>`,
+ trophy:`<svg viewBox="0 0 48 48"><path d="M13 5h22v12q0 13-11 13T13 17Z" fill="#ffd36d" stroke="#fff0b5" stroke-width="2"/><path d="M13 10H5v5q0 9 11 9m19-14h8v5q0 9-11 9" fill="none" stroke="#eab65d" stroke-width="4"/><path d="M24 30v9m-9 4h18m-14-4h10" stroke="#ffd36d" stroke-width="4"/></svg>`,
+ diamond:`<svg viewBox="0 0 48 48"><path d="m24 4 17 13-17 27L7 17Z" fill="#7de6ec" stroke="#d6ffff" stroke-width="2"/><path d="m7 17 34 0M17 17l7 27 7-27M17 4l-10 13m24-13 10 13" stroke="#e9ffff" stroke-width="1.5" fill="none"/><path d="m24 8 9 9-9 18-9-18Z" fill="#fff" opacity=".25"/></svg>`
+};
+function icon(id){return ICONS[id]||"✧";}
+async function loadCatalog(){
+ try{
+  const d=await API("/api/catalog");
+  $("shopItems").innerHTML=Object.entries(d.items).map(([id,x])=>`
+   <div class="item"><div class="product-art">${icon(id)}</div><div class="info"><b>${x.name}</b><small>${x.price} кристаллов</small></div><button class="btn small" onclick="buyItem('${id}')">Купить</button></div>`).join("");
+  $("boxes").innerHTML=Object.entries(d.boxes).map(([id,x])=>`
+   <div class="tile" onclick="openBox('${id}')"><div class="box-visual">${boxSvg()}</div><b>${x.name}</b><small>${x.price} кристаллов</small><small>Внутри: ${d.items[x.item].name}</small></div>`).join("");
+ }catch(e){toast(e.message);}
+}
+function boxSvg(){return `<svg viewBox="0 0 100 100"><defs><linearGradient id="bx" x2="1" y2="1"><stop stop-color="#ff8dc4"/><stop offset="1" stop-color="#8e64df"/></linearGradient></defs><path d="M17 40h66v47H17z" rx="8" fill="url(#bx)" stroke="#ffd9f0" stroke-width="2"/><path d="M12 31h76v16H12z" rx="5" fill="#f5b2da" stroke="#fff0f8" stroke-width="2"/><path d="M45 31q-27-32-30-10-2 15 30 10m10 0q27-32 30-10 2 15-30 10" fill="none" stroke="#ffe5f3" stroke-width="7"/><path d="M45 31h10v56H45z" fill="#ffe4a4"/><path d="M17 48h66" stroke="#fff" opacity=".4"/></svg>`;}
 async function buyItem(id){
- try{const d=await api("/api/buy/"+id,"POST",{});toast("Получено: "+d.item);await loadProfile();loadCatalog();}
+ try{const d=await API("/api/buy/"+id,"POST",{});toast("Добавлено: "+d.item);await loadProfile();loadCatalog();}
  catch(e){toast(e.message);}
 }
 async function openBox(id){
- try{
-  const d=await api("/api/box/"+id,"POST",{});
-  $("shop").insertAdjacentHTML("afterbegin",`
-   <div class="result" id="boxResult">
-    <div class="prize">✧</div><h2>Бокс открыт!</h2>
-    <p>${d.box}</p><h2 class="success">${d.item}</h2>
-    <button class="btn full" onclick="document.getElementById('boxResult').remove()">Забрать награду</button>
-   </div>`);
-  await loadProfile();renderCollection();
- }catch(e){toast(e.message);}
+ try{const d=await API("/api/box/"+id,"POST",{});await loadProfile();showReward(d.box,icon(d.item_id),d.item);loadCatalog();}
+ catch(e){toast(e.message);}
 }
 function renderCollection(){
- const icons={heart:"♡",rose:"✿",bear:"♧",cake:"♙",bouquet:"❀",rocket:"🚀",trophy:"♛",diamond:"◇"};
- if(!inventory.length){$("collectionItems").innerHTML='<p class="sub">Пока пусто. Загляни в магазин за первым подарком.</p>';return;}
- $("collectionItems").innerHTML=inventory.map(x=>`
-  <div class="item"><div class="icon">${icons[x.item]||"✧"}</div>
-  <div class="info"><b>${x.item}</b><small>Добавлено в коллекцию</small></div>
-  <span class="tag">OWNED</span></div>`).join("");
+ if(!inventory.length){$("collectionItems").innerHTML='<p class="sub">Коллекция пока пуста. Получи ежедневный бонус и выбери первый подарок в магазине.</p>';return;}
+ $("collectionItems").innerHTML=inventory.map(x=>`<div class="item"><div class="product-art">${icon(x.item)}</div><div class="info"><b>${x.item}</b><small>Твой предмет</small></div><span class="tag">OWNED</span></div>`).join("");
 }
 async function loadLeaderboard(){
- try{
-  const d=await api("/api/leaderboard");
-  $("leaderboardList").innerHTML=d.users.map((u,i)=>`
-   <div class="item"><div class="icon">${i<3?["♛","✧","◇"][i]:i+1}</div>
-   <div class="info"><b>${esc(u.name||"Игрок")}</b><small>${u.username?"@"+esc(u.username):"Участник"}</small></div>
-   <span class="tag">${u.points} ✧</span></div>`).join("")||"Пока нет игроков";
- }catch(e){toast(e.message);}
+ try{const d=await API("/api/leaderboard");$("leaderboardList").innerHTML=d.users.map((u,i)=>`<div class="item"><div class="product-art">${["♛","✦","◇"][i]||i+1}</div><div class="info"><b>${esc(u.name||"Игрок")}</b><small>${u.username?"@"+esc(u.username):"Участник"}</small></div><span class="tag">${u.points} ✧</span></div>`).join("")||"Пока нет игроков";}
+ catch(e){toast(e.message);}
 }
 async function redeemPromo(){
- try{const code=$("promoInput").value.trim();const d=await api("/api/promo/redeem","POST",{code});toast("Промокод! +"+d.amount);$("promoInput").value="";await loadProfile();}
+ try{const d=await API("/api/promo/redeem","POST",{code:$("promoInput").value.trim()});toast("Промокод принят: +"+d.amount);$("promoInput").value="";await loadProfile();}
  catch(e){toast(e.message);}
 }
 async function setNotifications(enabled){
- try{await api("/api/notifications","POST",{enabled});toast(enabled?"Уведомления включены":"Уведомления выключены");}
+ try{await API("/api/notifications","POST",{enabled});toast(enabled?"Уведомления включены":"Уведомления выключены");}
  catch(e){toast(e.message);}
 }
-function helper(text){
- const t=text.toLowerCase();
- if(t.includes("бонус")||t.includes("крист"))return "Ежедневный бонус находится на главной странице. Нажми «Забрать +25». Баланс и коллекция видны в профиле.";
- if(t.includes("подар")||t.includes("магаз"))return "Открой вкладку «Магазин». У каждого предмета указана точная цена, а у боксов заранее показана награда.";
- if(t.includes("подпис"))return "Для доступа нужна подписка на канал @giftneon. Подпишись и вернись в приложение.";
- if(t.includes("игр")||t.includes("ракет")||t.includes("мин"))return "Игры находятся на главной странице. Они не используют ставки и не списывают твои накопленные кристаллы.";
- if(t.includes("промо"))return "Промокод можно активировать в профиле. Каждый код можно использовать один раз.";
- return "Я передал твой вопрос в поддержку. Администратор сможет ответить тебе лично через бота.";
+function helperAnswer(t){
+ const s=t.toLowerCase();
+ if(s.includes("бонус")||s.includes("крист"))return "Ежедневный бонус +25 находится на главной странице. Бесплатный бокс можно открыть один раз в день и получить +5 кристаллов.";
+ if(s.includes("бокс"))return "На главной странице есть ежедневный бесплатный бокс. В магазине у каждого платного бокса заранее написано, какой предмет внутри.";
+ if(s.includes("подар")||s.includes("магаз"))return "Открой вкладку «Магазин». Выбери предмет, проверь цену и нажми «Купить».";
+ if(s.includes("игр"))return "На главной есть четыре игры: Память, Реакция, Викторина и Внимательность. За первую награду в каждой игре за день дают 3 кристалла.";
+ if(s.includes("подпис"))return "Для доступа нужна подписка на @giftneon. Подпишись и нажми «Я подписался — проверить».";
+ if(s.includes("промо"))return "Промокод вводится в профиле. Один код можно использовать один раз.";
+ return "Я передал вопрос администратору. Напиши его в поле ниже и нажми «Отправить сообщение».";
 }
 async function sendSupport(){
  const message=$("supportMessage").value.trim();if(!message)return toast("Напиши вопрос");
- $("helperAnswer").textContent="Помощник: "+helper(message);
- try{const d=await api("/api/support","POST",{message});$("supportMessage").value="";toast("Обращение №"+d.ticket+" отправлено");}
+ $("helperAnswer").textContent="Помощник: "+helperAnswer(message);
+ try{const d=await API("/api/support","POST",{message});$("supportMessage").value="";toast("Обращение №"+d.ticket+" отправлено администратору");}
  catch(e){toast(e.message);}
-}
-async function rocketStart(){
- if(rocketTimer)return;
- rocketValue=1;
- $("rocketArt").classList.add("fly");
- $("rocketBtn").textContent="Забрать результат";
- $("rocketStatus").textContent="Ракета набирает высоту…";
- rocketTimer=setInterval(()=>{
-  rocketValue+=Math.random()*.11+.025;
-  $("mult").textContent=rocketValue.toFixed(2)+"×";
-  $("rocketProgress").style.width=Math.min(100,rocketValue*12)+"%";
- },180);
- $("rocketBtn").onclick=rocketCashout;
-}
-async function rocketCashout(){
- if(!rocketTimer)return;
- clearInterval(rocketTimer);rocketTimer=null;
- $("rocketArt").classList.remove("fly");
- const score=Math.floor(rocketValue*100);
- $("rocketStatus").textContent="Результат сохранён!";
- $("rocketLast").textContent=rocketValue.toFixed(2)+"×";
- rocketBest=Math.max(rocketBest,rocketValue);
- $("rocketBest").textContent=rocketBest.toFixed(2)+"×";
- $("rocketBtn").textContent="Запустить снова";
- $("rocketBtn").onclick=rocketStart;
- try{await api("/api/game/record","POST",{game:"Ракета",score});}catch(e){}
- toast("Рекорд: "+rocketValue.toFixed(2)+"×");
-}
-let mineCells=[],mineOver=false,safe=0;
-function newMines(){
- mineOver=false;safe=0;mineCells=Array(16).fill(false);
- while(mineCells.filter(Boolean).length<4)mineCells[Math.floor(Math.random()*16)]=true;
- $("safeCount").textContent="0 / 12";$("mineScore").textContent="0";
- $("mineGrid").innerHTML="";
- for(let i=0;i<16;i++){
-  const b=document.createElement("button");b.className="cell";b.textContent="◇";
-  b.onclick=()=>openMine(i,b);$("mineGrid").appendChild(b);
- }
-}
-async function openMine(i,b){
- if(mineOver||b.classList.contains("open")||b.classList.contains("mine"))return;
- if(mineCells[i]){
-  b.classList.add("mine");b.textContent="✕";mineOver=true;
-  $("rocketStatus").textContent="";toast("Мина! Начни новый раунд. Кристаллы сохранены.");
-  await api(" /api/game/record".trim(),"POST",{game:"Мины",score:safe}).catch(()=>{});
-  document.querySelectorAll(".cell").forEach((x,j)=>{if(mineCells[j]){x.classList.add("mine");x.textContent="✕";}});
- }else{
-  b.classList.add("open");b.textContent="✧";safe++;
-  $("safeCount").textContent=safe+" / 12";$("mineScore").textContent=safe*10;
-  if(safe===12){mineOver=true;toast("Отлично! Все безопасные клетки найдены.");await api("/api/game/record","POST",{game:"Мины",score:safe*10}).catch(()=>{});}
- }
 }
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
-async function loadAdmin(){
+/* MEMORY GAME */
+const memoryFaces=["✦","♡","❀","◇","☼","♛"];
+let memDeck=[],memOpen=[],memFound=0,memMoves=0,memLock=false;
+function startMemory(){
+ memDeck=[...memoryFaces,...memoryFaces].sort(()=>Math.random()-.5);
+ memOpen=[];memFound=0;memMoves=0;memLock=false;
+ $("memoryMoves").textContent="0";$("memoryPairs").textContent="0 / 6";
+ $("memoryStatus").textContent="Найди все 6 пар.";
+ $("memoryGrid").innerHTML=memDeck.map((v,i)=>`<button class="memory-card" id="mc${i}" onclick="flipMemory(${i})">?</button>`).join("");
+}
+async function flipMemory(i){
+ if(memLock||memOpen.includes(i)||$("mc"+i).classList.contains("done"))return;
+ const b=$("mc"+i);b.textContent=memDeck[i];b.classList.add("open");memOpen.push(i);
+ if(memOpen.length===2){
+  memMoves++;$("memoryMoves").textContent=memMoves;
+  const [a,z]=memOpen;
+  if(memDeck[a]===memDeck[z]){
+   [a,z].forEach(n=>{$("mc"+n).classList.remove("open");$("mc"+n).classList.add("done");});
+   memFound++;$("memoryPairs").textContent=memFound+" / 6";memOpen=[];
+   if(memFound===6){$("memoryStatus").textContent="Все пары найдены!";await gameReward("memory",memMoves);}
+  }else{
+   memLock=true;setTimeout(()=>{[a,z].forEach(n=>{$("mc"+n).textContent="?";$("mc"+n).classList.remove("open");});memOpen=[];memLock=false;},700);
+  }
+ }
+}
+
+/* REACTION GAME */
+let reactionState="idle",reactionTimer=null,reactionStart=0,reactionTimeout=null;
+function reactionTap(){
+ const pad=$("reactionPad");
+ if(reactionState==="idle"){
+  reactionState="wait";pad.className="reaction-pad wait";pad.textContent="Жди зелёный сигнал…";
+  $("reactionTitle").textContent="Не торопись";
+  reactionTimeout=setTimeout(()=>{
+   reactionState="go";reactionStart=performance.now();pad.className="reaction-pad ready";pad.textContent="ЖМИ СЕЙЧАС!";
+  },1200+Math.random()*2800);
+ }else if(reactionState==="wait"){
+  clearTimeout(reactionTimeout);reactionState="idle";pad.className="reaction-pad";pad.textContent="Начать снова";
+  $("reactionResult").textContent="Слишком рано! Попробуй ещё раз.";
+ }else if(reactionState==="go"){
+  const ms=Math.round(performance.now()-reactionStart);reactionState="idle";
+  pad.className="reaction-pad";pad.textContent="Начать снова";
+  $("reactionTitle").textContent=ms+" мс";
+  $("reactionResult").textContent=ms<250?"Молниеносная реакция!":ms<400?"Отличный результат!":"Хорошая попытка!";
+  gameReward("reaction",ms);
+ }
+}
+
+/* QUIZ */
+const questions=[
+ ["Сколько сторон у шестиугольника?",["5","6","7"],1],
+ ["Какая планета известна своими кольцами?",["Марс","Сатурн","Венера"],1],
+ ["Сколько минут в двух часах?",["100","120","140"],1],
+ ["Какой океан самый большой?",["Тихий","Индийский","Атлантический"],0],
+ ["Сколько будет 9 × 8?",["64","72","81"],1],
+ ["Как называется замёрзшая вода?",["Пар","Лёд","Туман"],1],
+ ["Какой цвет получится из синего и жёлтого?",["Зелёный","Красный","Фиолетовый"],0],
+ ["Сколько дней в високосном году?",["364","365","366"],2]
+];
+let quizSet=[],quizIndex=0,quizScore=0;
+function startQuiz(){
+ quizSet=[...questions].sort(()=>Math.random()-.5).slice(0,5);quizIndex=0;quizScore=0;
+ $("quizStart").classList.add("hide");showQuestion();
+}
+function showQuestion(){
+ const q=quizSet[quizIndex];$("quizProgress").textContent=`Вопрос ${quizIndex+1} из 5`;
+ $("quizScore").textContent=quizScore+" баллов";$("quizQuestion").textContent=q[0];
+ $("quizFeedback").textContent="";
+ $("quizOptions").innerHTML=q[1].map((x,i)=>`<button class="quiz-option" onclick="answerQuiz(${i})">${x}</button>`).join("");
+}
+async function answerQuiz(i){
+ const q=quizSet[quizIndex];document.querySelectorAll(".quiz-option").forEach(b=>b.disabled=true);
+ if(i===q[2]){quizScore++;$("quizFeedback").textContent="Верно!";}
+ else $("quizFeedback").textContent="Правильный ответ: "+q[1][q[2]];
+ quizIndex++;
+ setTimeout(async()=>{
+  if(quizIndex<5)showQuestion();
+  else{
+   $("quizQuestion").textContent="Раунд завершён!";
+   $("quizOptions").innerHTML="";
+   $("quizProgress").textContent="Итог";
+   $("quizScore").textContent=quizScore+" / 5";
+   $("quizFeedback").textContent="Твой результат: "+quizScore+" правильных ответов из 5.";
+   $("quizStart").textContent="Сыграть ещё раз";$("quizStart").classList.remove("hide");
+   await gameReward("quiz",quizScore);
+  }
+ },650);
+}
+
+/* FOCUS GAME */
+let focusTarget=-1,focusDone=false;
+function startFocus(){
+ focusDone=false;const common="●";const different="◉";
+ focusTarget=Math.floor(Math.random()*12);
+ $("focusGrid").innerHTML=Array.from({length:12},(_,i)=>`<button class="quiz-option" style="text-align:center;font-size:26px;min-height:62px" onclick="pickFocus(${i})">${i===focusTarget?different:common}</button>`).join("");
+ $("focusTitle").textContent="Найди другой символ";
+ $("focusInfo").textContent="Среди одинаковых кругов спрятан один двойной.";
+ $("focusResult").textContent="";
+}
+async function pickFocus(i){
+ if(focusDone)return;focusDone=true;
+ if(i===focusTarget){$("focusResult").textContent="Верно! Отличная внимательность.";await gameReward("focus",1);}
+ else $("focusResult").textContent="Не тот символ. Попробуй ещё раз в новом раунде.";
+}
+
+/* DAILY GAME REWARDS */
+async function gameReward(game,score){
  try{
-  const d=await api("/api/admin/summary");
-  $("aUsers").textContent=d.users;$("aPoints").textContent=d.points;$("aTickets").textContent=d.tickets;
+  const d=await API("/api/game/claim","POST",{game,score});
+  if(d.ok){toast("Награда за игру: +"+d.reward+" кристалла");await loadProfile();}
+  else toast(d.message);
  }catch(e){toast(e.message);}
+}
+
+/* ADMIN */
+async function loadAdmin(){
+ try{const d=await API("/api/admin/summary");$("aUsers").textContent=d.users;$("aPoints").textContent=d.points;$("aTickets").textContent=d.tickets;}
+ catch(e){toast(e.message);}
 }
 async function searchUsers(){
  try{
-  const q=$("userSearch").value.trim();
-  const d=await api("/api/admin/users?q="+encodeURIComponent(q));
-  $("userResults").innerHTML=d.users.map(u=>`
-   <div class="adminuser"><b>${esc(u.name||"Игрок")}</b> • ${u.id}<br>
-   <span class="muted">@${esc(u.username||"нет username")} • ${u.points} ✧</span><br>
-   <button class="btn small" onclick="viewUser(${u.id})">Подробнее</button></div>`).join("")||"Никого не найдено";
+  const d=await API("/api/admin/users?q="+encodeURIComponent($("userSearch").value.trim()));
+  $("userResults").innerHTML=d.users.map(u=>`<div class="adminuser"><b>${esc(u.name||"Игрок")}</b> • ${u.id}<br><span class="muted">@${esc(u.username||"нет username")} • ${u.points} ✧</span><br><button class="btn small" onclick="viewUser(${u.id})">Открыть карточку</button></div>`).join("")||"Ничего не найдено";
  }catch(e){toast(e.message);}
 }
 async function viewUser(uid){
  try{
-  const u=await api("/api/admin/user/"+uid);
-  $("messageUserId").value=uid;
-  $("userDetails").innerHTML=`
-   <div class="adminuser"><h3>${esc(u.name||"Игрок")} • ${u.id}</h3>
-   <p>@${esc(u.username||"нет username")}<br>Баланс: <b>${u.points}</b><br>
-   Регистрация: ${esc(u.joined)}<br>Последняя активность: ${esc(u.last_seen)}<br>
-   Статус: ${u.blocked?"Заблокирован":"Активен"}</p>
-   <div class="row">
-    <input id="changeAmount" type="number" placeholder="± кристаллы">
-    <button class="btn small" onclick="changePoints(${uid})">Изменить</button>
-   </div>
+  const u=await API("/api/admin/user/"+uid);$("messageUserId").value=uid;
+  $("userDetails").innerHTML=`<div class="adminuser"><h3>${esc(u.name||"Игрок")} • ${u.id}</h3>
+   <p>@${esc(u.username||"нет username")}<br>Баланс: <b>${u.points}</b> ✧<br>Регистрация: ${esc(u.joined)}<br>Последняя активность: ${esc(u.last_seen)}<br>Статус: ${u.blocked?"Заблокирован":"Активен"}</p>
+   <div class="row"><input id="changeAmount" type="number" placeholder="± кристаллы"><button class="btn small" onclick="changePoints(${uid})">Изменить</button></div>
    <input id="changeReason" placeholder="Причина изменения баланса">
-   <div class="row">
-    <button class="btn small red" onclick="blockUser(${uid},true)">Блокировать</button>
-    <button class="btn small secondary" onclick="blockUser(${uid},false)">Разблокировать</button>
-   </div>
-   <h3 style="margin-top:15px">Коллекция</h3>
-   ${u.items.map(x=>esc(x.item)).join(", ")||"Пусто"}
-   <h3 style="margin-top:15px">История активности в LUCKY BOX</h3>
-   ${u.activity.map(x=>`<p class="smalltext">${esc(x.created)} — ${esc(x.action)}: ${esc(x.details)}</p>`).join("")||"Нет записей"}
-   </div>`;
+   <div class="row"><button class="btn small red" onclick="blockUser(${uid},true)">Блокировать</button><button class="btn small secondary" onclick="blockUser(${uid},false)">Разблокировать</button></div>
+   <h3 style="margin-top:14px">Коллекция</h3>${u.items.map(x=>esc(x.item)).join(", ")||"Пусто"}
+   <h3 style="margin-top:14px">История действий в LUCKY BOX</h3>
+   ${u.activity.map(x=>`<p class="smalltext">${esc(x.created)} — ${esc(x.action)}: ${esc(x.details)}</p>`).join("")||"Нет записей"}</div>`;
  }catch(e){toast(e.message);}
 }
 async function changePoints(uid){
- try{
-  const amount=Number($("changeAmount").value),reason=$("changeReason").value;
-  await api("/api/admin/points","POST",{user_id:uid,amount,reason});
-  toast("Баланс изменён");viewUser(uid);loadAdmin();
- }catch(e){toast(e.message);}
+ try{await API("/api/admin/points","POST",{user_id:uid,amount:Number($("changeAmount").value),reason:$("changeReason").value});toast("Баланс обновлён");viewUser(uid);loadAdmin();}
+ catch(e){toast(e.message);}
 }
 async function blockUser(uid,blocked){
- try{await api("/api/admin/block","POST",{user_id:uid,blocked});toast(blocked?"Пользователь заблокирован":"Пользователь разблокирован");viewUser(uid);}
+ try{await API("/api/admin/block","POST",{user_id:uid,blocked});toast(blocked?"Пользователь заблокирован":"Пользователь разблокирован");viewUser(uid);}
  catch(e){toast(e.message);}
 }
 async function sendAdminMessage(){
- try{
-  await api("/api/admin/message","POST",{
-   user_id:Number($("messageUserId").value),message:$("adminMessage").value
-  });
-  $("adminMessage").value="";toast("Сообщение отправлено");
- }catch(e){toast(e.message);}
+ try{await API("/api/admin/message","POST",{user_id:Number($("messageUserId").value),message:$("adminMessage").value});$("adminMessage").value="";toast("Сообщение отправлено");}
+ catch(e){toast(e.message);}
 }
 async function broadcast(){
- try{
-  const d=await api("/api/admin/broadcast","POST",{message:$("broadcastText").value});
-  toast("Отправлено: "+d.sent);$("broadcastText").value="";
- }catch(e){toast(e.message);}
+ try{const d=await API("/api/admin/broadcast","POST",{message:$("broadcastText").value});toast("Отправлено: "+d.sent);$("broadcastText").value="";}
+ catch(e){toast(e.message);}
 }
 async function createPromo(){
- try{
-  await api("/api/admin/promo","POST",{
-   code:$("newPromo").value,amount:Number($("promoAmount").value),uses:Number($("promoUses").value)
-  });
-  toast("Промокод создан");
- }catch(e){toast(e.message);}
+ try{await API("/api/admin/promo","POST",{code:$("newPromo").value,amount:Number($("promoAmount").value),uses:Number($("promoUses").value)});toast("Промокод создан");}
+ catch(e){toast(e.message);}
 }
 async function loadTickets(){
  try{
-  const d=await api("/api/admin/support");
-  $("ticketsList").innerHTML=d.tickets.map(t=>`
-   <div class="adminuser"><b>Заявка #${t.id}</b> • ID ${t.user_id}
-   <p>${esc(t.message)}</p><small class="muted">${esc(t.status)} • ${esc(t.created)}</small>
-   <textarea id="answer${t.id}" placeholder="Ответ пользователю"></textarea>
-   <button class="btn small full" onclick="replyTicket(${t.id})">Ответить от имени бота</button></div>`).join("")||"Обращений пока нет";
+  const d=await API("/api/admin/support");
+  $("ticketsList").innerHTML=d.tickets.map(t=>`<div class="adminuser"><b>Заявка #${t.id}</b> • ID ${t.user_id}<p>${esc(t.message)}</p><small class="muted">${esc(t.status)} • ${esc(t.created)}</small><textarea id="answer${t.id}" placeholder="Ответ пользователю"></textarea><button class="btn small full" onclick="replyTicket(${t.id})">Отправить ответ</button></div>`).join("")||"Обращений нет";
  }catch(e){toast(e.message);}
 }
 async function replyTicket(id){
- try{
-  await api("/api/admin/reply","POST",{ticket_id:id,answer:$("answer"+id).value});
-  toast("Ответ отправлен");loadTickets();loadAdmin();
- }catch(e){toast(e.message);}
+ try{await API("/api/admin/reply","POST",{ticket_id:id,answer:$("answer"+id).value});toast("Ответ отправлен");loadTickets();loadAdmin();}
+ catch(e){toast(e.message);}
 }
+
+startMemory();
+startFocus();
 checkAccess();
-if(!mineCells.length)newMines();
 </script>
 </body>
 </html>
