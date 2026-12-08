@@ -1,5 +1,6 @@
 import os, sqlite3, asyncio
 from contextlib import closing
+from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse, JSONResponse
 from aiogram import Bot, Dispatcher
@@ -77,7 +78,9 @@ async def give(message: Message):
 async def index():
     with open(Path(__file__).parent / "static" / "index.html", encoding="utf-8") as f:
         return f.read()
-        @app.get("/api/profile")
+
+
+@app.get("/api/profile")
 async def profile(request: Request):
     # For production, validate Telegram WebApp initData on the server before trusting user identity.
     # This starter deliberately refuses unsigned browser identities.
