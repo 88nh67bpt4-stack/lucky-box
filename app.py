@@ -973,3 +973,15 @@ async def admin_disable_promo(
         "ok": True,
         "message": "Промокод отключён"
     }
+# =========================================================
+# ЗАПУСК WEB-СЕРВЕРА
+# =========================================================
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(
+        app,
+        host="0.0.0.0",
+        port=int(os.environ.get("PORT", 10000))
+    )
