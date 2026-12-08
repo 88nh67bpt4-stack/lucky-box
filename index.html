@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#11101c">
+<title>LUCKY BOX</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{color-scheme:dark;--bg:#11101c;--panel:#201d32;--purple:#9c7bff;--muted:#aaa5bf}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#39245e 0,transparent 38%),var(--bg);color:#fff;font:16px system-ui;padding:22px 16px 36px}
+.wrap{max-width:520px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;margin:4px 0 28px}
+.logo{display:flex;gap:12px;align-items:center;font-weight:900;letter-spacing:1px}.mark{width:46px;height:46px;border-radius:15px;background:linear-gradient(135deg,#b89aff,#6945c9);display:grid;place-items:center;font-size:24px;box-shadow:0 8px 30px #8058d855}
+.pill{border:1px solid #4c4269;color:#cfc1ff;border-radius:30px;padding:7px 11px;font-size:11px}
+h1{font-size:29px;margin:0 0 6px}.sub{color:var(--muted);margin:0 0 22px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.panel{background:linear-gradient(145deg,#29243f,#1c1a2c);border:1px solid #ffffff12;border-radius:20px;padding:17px;box-shadow:0 12px 30px #0002}
+.small{font-size:12px;color:var(--muted)}.big{font-size:27px;font-weight:850;margin-top:5px}
+.section{font-size:13px;color:#c9baff;font-weight:800;letter-spacing:1.2px;margin:26px 2px 12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.tile{min-height:104px;text-align:left;color:white;border:1px solid #ffffff12;background:#252139;border-radius:17px;padding:16px;font:inherit}
+.tile:active,.btn:active{transform:scale(.98)}.emoji{font-size:27px;display:block;margin-bottom:9px}.tile b{font-size:14px}.tile span:last-child{display:block;color:var(--muted);font-size:12px;margin-top:4px}
+.btn{border:0;border-radius:14px;background:linear-gradient(100deg,#a98aff,#7654df);color:white;font-weight:800;padding:13px 16px;width:100%;margin-top:12px;font-size:14px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0}.item .btn{width:auto;margin:0;padding:10px 13px}
+#notice{color:#d8caff;text-align:center;min-height:22px;font-size:13px;margin-top:14px}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div class="logo"><div class="mark">🎁</div><div>LUCKY BOX<div class="small">YOUR COLLECTION WORLD</div></div></div><div class="pill">● ONLINE</div></header>
+<h1>Привет, <span id="name">игрок</span>! ✨</h1><p class="sub">Твоя коллекция начинается здесь.</p>
+<div class="stats">
+<div class="panel"><div class="small">ТВОЙ БАЛАНС</div><div class="big" id="points">— ✨</div></div>
+<div class="panel"><div class="small">ПРЕДМЕТОВ</div><div class="big" id="count">0 🎁</div></div>
+</div>
+<div class="section">ИГРОВОЕ МЕНЮ</div>
+<div class="grid">
+<button class="tile" onclick="showShop()"><span class="emoji">🛍️</span><b>Магазин</b><span>Обмен баллов</span></button>
+<button class="tile" onclick="showCollection()"><span class="emoji">🎁</span><b>Коллекция</b><span>Твои предметы</span></button>
+<button class="tile" onclick="daily()"><span class="emoji">✨</span><b>Ежедневный бонус</b><span>Получай +25 баллов</span></button>
+<button class="tile" onclick="showProfile()"><span class="emoji">👤</span><b>Профиль</b><span>Твоя статистика</span></button>
+</div>
+<div id="detail"></div><div id="notice"></div>
+</main>
+<script>
+const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
+const headers={'X-Telegram-Init-Data':tg?.initData||''};
+let profile=null;
+async function api(path,method='GET'){const r=await fetch(path,{method,headers});const d=await r.json();if(!r.ok)throw Error(d.error||'Ошибка');return d}
+function note(t){document.getElementById('notice').textContent=t}
+async function refresh(){try{profile=await api('/api/profile');document.getElementById('name').textContent=profile.name;document.getElementById('points').textContent=profile.points+' ✨';document.getElementById('count').textContent=profile.items.length+' 🎁'}catch(e){note('Открой мини-приложение через Telegram: '+e.message)}}
+function showProfile(){document.getElementById('detail').innerHTML=`<div class="section">ТВОЙ ПРОФИЛЬ</div><div class="panel">🆔 ID: ${profile?.id||'—'}<br><br>💰 Баланс: ${profile?.points??'—'} ✨<br>🎁 Предметов: ${profile?.items.length??0}</div>`}
+function showCollection(){document.getElementById('detail').innerHTML='<div class="section">ТВОЯ КОЛЛЕКЦИЯ</div><div class="panel">'+(profile?.items.length?profile.items.map(x=>'🎁 '+x).join('<br>'):'Пока коллекция пуста. Загляни в магазин!')+'</div>'}
+function showShop(){document.getElementById('detail').innerHTML=`<div class="section">МАГАЗИН</div><div class="panel">
+<div class="item"><div>🧸 Мишка<br><span class="small">50 игровых баллов</span></div><button class="btn" onclick="buy('bear')">Получить</button></div>
+<div class="item"><div>💍 Кольцо<br><span class="small">100 игровых баллов</span></div><button class="btn" onclick="buy('ring')">Получить</button></div>
+<div class="item"><div>🌟 Звезда<br><span class="small">150 игровых баллов</span></div><button class="btn" onclick="buy('star')">Получить</button></div></div>`}
+async function daily(){try{let d=await api('/api/daily','POST');note(d.message);await refresh()}catch(e){note(e.message)}}
+async function buy(sku){try{let d=await api('/api/buy/'+sku,'POST');note(d.message);await refresh();showShop()}catch(e){note(e.message)}}
+refresh();
+</script></body></html>
