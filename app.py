@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 from aiogram import Bot, Dispatcher
 from aiogram.filters import Command
-from aiogram.types import Message, MenuButtonWebApp, WebAppInfo
+from aiogram.types import Message, MenuButtonWebApp, WebAppInfo, InlineKeyboardMarkup, InlineKeyboardButton
 
 BASE_DIR = Path(__file__).resolve().parent
 STATIC_DIR = BASE_DIR / "static"
@@ -28,22 +28,25 @@ CHANNEL = os.getenv("CHANNEL", "@giftneon").strip()
 DB_PATH = os.getenv("DB_PATH", str(BASE_DIR / "lucky_box.db"))
 
 CATALOG = {
-    "heart": ("Сердце с бантиком 💝", 150),
-    "bear": ("Мишка 🧸", 150),
-    "rose": ("Роза 🌹", 250),
-    "gift": ("Подарок 🎁", 300),
-    "cake": ("Торт 🎂", 450),
-    "bouquet": ("Букет 💐", 500),
-    "rocket": ("Ракета 🚀", 600),
-    "trophy": ("Кубок 🏆", 1000),
-    "ring": ("Кольцо 💍", 1200),
-    "diamond": ("Алмаз 💎", 1500),
+    "heart": ("Сердце с бантиком", 150),
+    "bear": ("Мишка", 150),
+    "rose": ("Роза", 250),
+    "gift": ("Подарок", 300),
+    "cake": ("Торт", 450),
+    "bouquet": ("Букет", 500),
+    "rocket": ("Ракета", 600),
+    "trophy": ("Кубок", 1000),
+    "ring": ("Кольцо", 1200),
+    "diamond": ("Алмаз", 1500),
 }
 
 def db():
     con = sqlite3.connect(DB_PATH, timeout=20)
     con.row_factory = sqlite3.Row
     return con
+
+def now_iso():
+    return datetime.now(timezone.utc).isoformat()
 
 def init_db():
     with db() as con:
@@ -52,9 +55,7 @@ def init_db():
             user_id INTEGER PRIMARY KEY,
             name TEXT NOT NULL DEFAULT 'Игрок',
             points INTEGER NOT NULL DEFAULT 0,
-            created_at TEXT NOT NULL,
-            notifications_enabled INTEGER NOT NULL DEFAULT 0,
-            last_notification_date TEXT
+            created_at TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS inventory(
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -84,15 +85,7 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_inventory_user ON inventory(user_id);
         """)
-        # Upgrade databases created by earlier versions.
-        cols = {r["name"] for r in con.execute("PRAGMA table_info(users)").fetchall()}
-        if "notifications_enabled" not in cols:
-            con.execute("ALTER TABLE users ADD COLUMN notifications_enabled INTEGER NOT NULL DEFAULT 0")
-        if "last_notification_date" not in cols:
-            con.execute("ALTER TABLE users ADD COLUMN last_notification_date TEXT")
-
-def now_iso():
-    return datetime.now(timezone.utc).isoformat()
+        # Совместимость со старой базой: лишние поля уведомлений не мешают работе.
 
 def ensure_user(user_id: int, name: str):
     clean_name = (name or "Игрок")[:80]
@@ -108,15 +101,9 @@ def user_row(user_id: int):
         row = con.execute("SELECT * FROM users WHERE user_id=?", (user_id,)).fetchone()
         return dict(row) if row else None
 
-def add_points(user_id: int, amount: int):
-    if amount <= 0:
-        raise ValueError("Сумма должна быть положительной")
-    with db() as con:
-        con.execute("UPDATE users SET points=points+? WHERE user_id=?", (amount, user_id))
-
 def validate_init_data(init_data: str):
     if not BOT_TOKEN or not init_data:
-        raise HTTPException(401, "Открой Mini App через Telegram")
+        raise HTTPException(401, "Открой Mini App через кнопку в Telegram-боте")
     try:
         parsed = dict(urllib.parse.parse_qsl(init_data, keep_blank_values=True))
         received_hash = parsed.pop("hash", "")
@@ -132,38 +119,47 @@ def validate_init_data(init_data: str):
             raise ValueError("expired")
         user = json.loads(parsed.get("user", "{}"))
         user_id = int(user["id"])
-        first = user.get("first_name", "")
-        last = user.get("last_name", "")
+        first, last = user.get("first_name", ""), user.get("last_name", "")
         username = user.get("username", "")
         name = (first + (" " + last if last else "")).strip() or (f"@{username}" if username else "Игрок")
         return user_id, name
     except HTTPException:
         raise
     except Exception:
-        raise HTTPException(401, "Не удалось подтвердить вход Telegram")
+        raise HTTPException(401, "Не удалось подтвердить вход Telegram. Закрой и заново открой Mini App.")
 
 async def identity(request: Request):
-    raw = request.headers.get("X-Telegram-Init-Data", "")
-    user_id, name = validate_init_data(raw)
+    user_id, name = validate_init_data(request.headers.get("X-Telegram-Init-Data", ""))
     ensure_user(user_id, name)
     return user_id, name
 
-async def is_channel_member(user_id: int):
+async def membership_status(user_id: int):
     if not BOT_TOKEN:
-        return False
+        return False, "На сервере не задан BOT_TOKEN."
     url = f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMember"
     try:
-        async with httpx.AsyncClient(timeout=8) as client:
+        async with httpx.AsyncClient(timeout=10) as client:
             response = await client.get(url, params={"chat_id": CHANNEL, "user_id": user_id})
             data = response.json()
         if not data.get("ok"):
-            return False
-        status = data["result"].get("status")
-        return status in ("creator", "administrator", "member") or (
-            status == "restricted" and data["result"].get("is_member") is True
+            description = data.get("description", "Telegram не подтвердил подписку.")
+            if "chat not found" in description.lower():
+                return False, "Канал не найден. Проверь CHANNEL и имя канала."
+            if "administrator" in description.lower() or "not enough rights" in description.lower():
+                return False, "Добавь бота администратором канала, чтобы он мог проверять подписки."
+            return False, f"Telegram вернул ошибку: {description}"
+        result = data.get("result", {})
+        status = result.get("status")
+        member = status in ("creator", "administrator", "member") or (
+            status == "restricted" and result.get("is_member") is True
         )
+        if member:
+            return True, "Подписка подтверждена."
+        return False, "Подписка на канал ещё не найдена. Подпишись и нажми «Проверить подписку»."
+    except httpx.TimeoutException:
+        return False, "Telegram долго не отвечает. Попробуй проверить ещё раз."
     except Exception:
-        return False
+        return False, "Не удалось связаться с Telegram. Попробуй ещё раз."
 
 def admin_only(user_id: int):
     if not ADMIN_ID or user_id != ADMIN_ID:
@@ -181,68 +177,26 @@ class PointsChange(BaseModel):
 class PromoRedeem(BaseModel):
     code: str = Field(min_length=3, max_length=24)
 
-async def notify_loop(bot: Bot):
-    messages = [
-        "❄️ В LUCKY BOX заглянуло немного зимнего настроения. Забери ежедневный бонус!",
-        "🎁 Маленькое напоминание: твой ежедневный бонус уже ждёт в LUCKY BOX.",
-        "✨ Новая попытка побить личный рекорд? Загляни в LUCKY BOX!",
-        "🧸 Пусть день будет уютным! Загляни за бонусом и пополни коллекцию."
-    ]
-    index = 0
-    while True:
-        today = date.today().isoformat()
-        with db() as con:
-            rows = con.execute(
-                "SELECT user_id FROM users WHERE notifications_enabled=1 AND (last_notification_date IS NULL OR last_notification_date<>?)",
-                (today,)
-            ).fetchall()
-        for row in rows:
-            uid = int(row["user_id"])
-            try:
-                await bot.send_message(uid, messages[index % len(messages)], reply_markup=None)
-                with db() as con:
-                    con.execute("UPDATE users SET last_notification_date=? WHERE user_id=?", (today, uid))
-            except Exception:
-                # A user may have blocked the bot; do not repeatedly retry that user today.
-                with db() as con:
-                    con.execute("UPDATE users SET last_notification_date=? WHERE user_id=?", (today, uid))
-        index += 1
-        await asyncio.sleep(3600)
-
+dp = Dispatcher()
 bot_instance = None
 polling_task = None
-notify_task = None
-dp = Dispatcher()
 
 @dp.message(Command("start"))
 async def start_cmd(message: Message):
     if message.from_user:
         ensure_user(message.from_user.id, message.from_user.full_name or "Игрок")
+    keyboard = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="🎁 Открыть LUCKY BOX", web_app=WebAppInfo(url=WEBAPP_URL))
+    ]])
     await message.answer(
         "✨ Добро пожаловать в LUCKY BOX!\n\n"
-        "Открой игровое приложение кнопкой ниже. Здесь тебя ждут бесплатные мини-игры, "
-        "ежедневные бонусы и коллекция виртуальных подарков.",
-        reply_markup=None
+        "Бесплатные мини-игры, ежедневные бонусы и коллекция виртуальных подарков ждут тебя.",
+        reply_markup=keyboard
     )
-
-@dp.message(Command("notify_on"))
-async def notify_on_cmd(message: Message):
-    if message.from_user:
-        ensure_user(message.from_user.id, message.from_user.full_name or "Игрок")
-        with db() as con:
-            con.execute("UPDATE users SET notifications_enabled=1 WHERE user_id=?", (message.from_user.id,))
-    await message.answer("🔔 Напоминания включены. Их можно отключить командой /notify_off.")
-
-@dp.message(Command("notify_off"))
-async def notify_off_cmd(message: Message):
-    if message.from_user:
-        with db() as con:
-            con.execute("UPDATE users SET notifications_enabled=0 WHERE user_id=?", (message.from_user.id,))
-    await message.answer("🔕 Напоминания отключены.")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    global bot_instance, polling_task, notify_task
+    global bot_instance, polling_task
     init_db()
     if BOT_TOKEN:
         bot_instance = Bot(BOT_TOKEN)
@@ -253,15 +207,13 @@ async def lifespan(app: FastAPI):
         except Exception:
             pass
         polling_task = asyncio.create_task(dp.start_polling(bot_instance, handle_signals=False))
-        notify_task = asyncio.create_task(notify_loop(bot_instance))
     yield
-    for task in (polling_task, notify_task):
-        if task:
-            task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
+    if polling_task:
+        polling_task.cancel()
+        try:
+            await polling_task
+        except asyncio.CancelledError:
+            pass
     if bot_instance:
         await bot_instance.session.close()
 
@@ -269,17 +221,13 @@ app = FastAPI(title="LUCKY BOX", lifespan=lifespan)
 
 @app.middleware("http")
 async def subscription_protection(request: Request, call_next):
-    # Every API endpoint except the access check requires a valid Telegram session
-    # and an active channel subscription. The static app remains reachable so
-    # users can see the subscription gate.
-    if request.url.path.startswith("/api/") and request.url.path != "/api/access":
+    path = request.url.path
+    if path.startswith("/api/") and path != "/api/access":
         try:
             user_id, _ = await identity(request)
-            if not await is_channel_member(user_id):
-                return JSONResponse(
-                    status_code=403,
-                    content={"detail": "Сначала подпишись на канал @giftneon"}
-                )
+            subscribed, reason = await membership_status(user_id)
+            if not subscribed:
+                return JSONResponse(status_code=403, content={"detail": reason})
         except HTTPException as exc:
             return JSONResponse(status_code=exc.status_code, content={"detail": exc.detail})
     return await call_next(request)
@@ -287,10 +235,7 @@ async def subscription_protection(request: Request, call_next):
 @app.get("/")
 async def home():
     if not INDEX_FILE.exists():
-        return JSONResponse(
-            status_code=500,
-            content={"error": "Не найден static/index.html. Проверь точное имя файла без точки в конце."}
-        )
+        return JSONResponse(status_code=500, content={"error": "Не найден static/index.html. Проверь имя файла."})
     return FileResponse(INDEX_FILE)
 
 @app.get("/health")
@@ -300,12 +245,15 @@ async def health():
 @app.get("/api/access")
 async def access(request: Request):
     user_id, name = await identity(request)
-    subscribed = await is_channel_member(user_id)
+    subscribed, reason = await membership_status(user_id)
     if subscribed:
-        with db() as con:
-            con.execute("INSERT OR IGNORE INTO users(user_id,name,points,created_at) VALUES(?,?,0,?)",
-                        (user_id, name, now_iso()))
-    return {"subscribed": subscribed, "channel": CHANNEL, "is_admin": bool(ADMIN_ID and user_id == ADMIN_ID)}
+        ensure_user(user_id, name)
+    return {
+        "subscribed": subscribed,
+        "channel": CHANNEL,
+        "reason": reason,
+        "is_admin": bool(ADMIN_ID and user_id == ADMIN_ID)
+    }
 
 @app.get("/api/profile")
 async def profile(request: Request):
@@ -319,8 +267,7 @@ async def profile(request: Request):
     return {
         "id": user_id, "name": row["name"], "points": row["points"],
         "items": [dict(x) for x in items],
-        "is_admin": bool(ADMIN_ID and user_id == ADMIN_ID),
-        "notifications_enabled": bool(row["notifications_enabled"])
+        "is_admin": bool(ADMIN_ID and user_id == ADMIN_ID)
     }
 
 @app.post("/api/daily")
@@ -370,30 +317,19 @@ async def redeem_promo(body: PromoRedeem, request: Request):
 async def leaderboard(request: Request):
     user_id, _ = await identity(request)
     with db() as con:
-        rows = con.execute(
-            "SELECT user_id,name,points FROM users ORDER BY points DESC, user_id ASC LIMIT 50"
-        ).fetchall()
+        rows = con.execute("SELECT user_id,name,points FROM users ORDER BY points DESC,user_id ASC LIMIT 50").fetchall()
     leaders = [{"id": r["user_id"], "name": r["name"], "points": r["points"]} for r in rows]
     for i, row in enumerate(leaders, 1):
         row["rank"] = i
         row["is_me"] = row["id"] == user_id
     return {"leaders": leaders}
 
-@app.post("/api/notifications")
-async def notifications(request: Request):
-    user_id, _ = await identity(request)
-    body = await request.json()
-    enabled = bool(body.get("enabled", False))
-    with db() as con:
-        con.execute("UPDATE users SET notifications_enabled=? WHERE user_id=?", (1 if enabled else 0, user_id))
-    return {"ok": True, "enabled": enabled}
-
 @app.get("/api/admin/summary")
 async def admin_summary(request: Request):
     user_id, _ = await identity(request)
     admin_only(user_id)
     with db() as con:
-        users = con.execute("SELECT COUNT(*) n, COALESCE(SUM(points),0) p FROM users").fetchone()
+        users = con.execute("SELECT COUNT(*) n,COALESCE(SUM(points),0) p FROM users").fetchone()
         items = con.execute("SELECT COUNT(*) n FROM inventory").fetchone()["n"]
         promos = con.execute("SELECT COUNT(*) n FROM promo_codes WHERE active=1").fetchone()["n"]
     return {"users": users["n"], "points": users["p"], "items": items, "active_promos": promos}
@@ -436,10 +372,8 @@ async def create_promo(body: PromoCreate, request: Request):
     code = body.code.strip().upper()
     try:
         with db() as con:
-            con.execute(
-                "INSERT INTO promo_codes(code,points,max_uses,created_at) VALUES(?,?,?,?)",
-                (code, body.points, body.max_uses, now_iso())
-            )
+            con.execute("INSERT INTO promo_codes(code,points,max_uses,created_at) VALUES(?,?,?,?)",
+                        (code, body.points, body.max_uses, now_iso()))
     except sqlite3.IntegrityError:
         raise HTTPException(400, "Такой промокод уже существует")
     return {"ok": True, "code": code}
