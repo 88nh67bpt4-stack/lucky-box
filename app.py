@@ -428,43 +428,15 @@ app = FastAPI(lifespan=lifespan)
 
 @app.get("/")
 async def index():
-    possible_paths = [
-        Path("static/index.html"),
-        Path("index.html"),
-        Path("/opt/render/project/src/static/index.html"),
-    ]
+    index_path = Path(__file__).resolve().parent / "static" / "index.html"
 
-    for file_path in possible_paths:
-        if file_path.is_file():
-            return FileResponse(file_path)
+    if not index_path.is_file():
+        raise HTTPException(
+            status_code=404,
+            detail="Не найден файл static/index.html"
+        )
 
-    raise HTTPException(
-        status_code=404,
-        detail="Не найден static/index.html"
-    )
-
-
-@app.get("/health")
-async def health():
-    return {"status": "ok"}
-
-
-# =========================================================
-# ДОСТУП И ПОДПИСКА
-# =========================================================
-
-@app.get("/api/access")
-async def access(request: Request):
-    identity = get_identity(request)
-
-    subscribed = await is_channel_member(
-        identity["id"]
-    )
-
-    return {
-        "subscribed": subscribed
-    }
-
+    return FileResponse(str(index_path), media_type="text/html")
 
 # =========================================================
 # ПРОФИЛЬ И БАЛАНС
