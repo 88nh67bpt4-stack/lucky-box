@@ -433,6 +433,7 @@ async def index():
 
     print("APP DIRECTORY:", base)
     print("ROOT CONTENTS:", list(base.iterdir()))
+    print("STATIC CONTENTS:", list((base / "static").iterdir()))
     print("STATIC EXISTS:", (base / "static").exists())
     print("INDEX EXISTS:", index_path.is_file())
 
