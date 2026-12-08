@@ -264,46 +264,224 @@ def require_admin(request: Request):
     return identity
 
 
+
 # =========================================================
-# ПРОВЕРКА ПОДПИСКИ НА КАНАЛ
+# LUCKY BOX — ЕДИНАЯ СИСТЕМА ПРОВЕРКИ ПОДПИСКИ
 # =========================================================
 
-async def is_channel_member(user_id: int):
+SUBSCRIPTION_CHANNEL = "@giftneon"
+
+
+# ---------------------------------------------------------
+# ПРОВЕРКА ПОДПИСКИ КОНКРЕТНОГО ПОЛЬЗОВАТЕЛЯ
+# ---------------------------------------------------------
+
+async def is_channel_member(user_id: int) -> bool:
+
     if not BOT_TOKEN:
+        print("SUBSCRIPTION ERROR: BOT_TOKEN отсутствует")
         return False
 
-    url = (
-        f"https://api.telegram.org/bot{BOT_TOKEN}"
-        f"/getChatMember"
-    )
+    url = f"https://api.telegram.org/bot{BOT_TOKEN}/getChatMember"
 
     try:
-        async with httpx.AsyncClient(timeout=10) as client:
+        async with httpx.AsyncClient(timeout=15) as client:
+
             response = await client.get(
                 url,
                 params={
-                    "chat_id": CHANNEL,
+                    "chat_id": SUBSCRIPTION_CHANNEL,
                     "user_id": user_id
                 }
             )
 
-        data = response.json()
+            data = response.json()
 
         if not data.get("ok"):
+            print("TELEGRAM SUBSCRIPTION ERROR:", data)
             return False
 
-        status = data["result"].get("status")
+        member = data.get("result", {})
+        status = member.get("status")
 
-        if status in ("creator", "administrator", "member"):
-            return True
+        subscribed = (
+            status in ("creator", "administrator", "member")
+            or (
+                status == "restricted"
+                and bool(member.get("is_member"))
+            )
+        )
 
-        if status == "restricted":
-            return bool(data["result"].get("is_member"))
+        print(
+            f"SUBSCRIPTION: user={user_id}, "
+            f"status={status}, subscribed={subscribed}"
+        )
 
+        return subscribed
+
+    except Exception as error:
+        print("SUBSCRIPTION CHECK ERROR:", repr(error))
         return False
 
-    except Exception:
-        return False
+
+# ---------------------------------------------------------
+# ХРАНЕНИЕ СОСТОЯНИЯ ПОДПИСКИ
+# ---------------------------------------------------------
+
+def init_subscription_table():
+
+    with db() as conn:
+        conn.execute("""
+            CREATE TABLE IF NOT EXISTS subscription_state (
+                user_id INTEGER PRIMARY KEY,
+                subscribed INTEGER NOT NULL DEFAULT 0
+            )
+        """)
+        conn.commit()
+
+
+init_subscription_table()
+
+
+# ---------------------------------------------------------
+# ПРОВЕРКА ДОСТУПА И ПРИВЕТСТВЕННОЕ СООБЩЕНИЕ
+# ---------------------------------------------------------
+
+@app.get("/api/access")
+async def check_access(request: Request):
+
+    identity = get_identity(request)
+    user_id = identity["id"]
+
+    subscribed = await is_channel_member(user_id)
+
+    with db() as conn:
+
+        previous = conn.execute("""
+            SELECT subscribed
+            FROM subscription_state
+            WHERE user_id = ?
+        """, (user_id,)).fetchone()
+
+        was_subscribed = (
+            bool(previous["subscribed"])
+            if previous else False
+        )
+
+        if not subscribed:
+
+            conn.execute("""
+                INSERT INTO subscription_state
+                (user_id, subscribed)
+                VALUES (?, 0)
+                ON CONFLICT(user_id)
+                DO UPDATE SET subscribed = 0
+            """, (user_id,))
+
+            conn.commit()
+
+            return {
+                "ok": True,
+                "subscribed": False,
+                "channel": SUBSCRIPTION_CHANNEL,
+                "message": "Подпишитесь на канал для получения доступа."
+            }
+
+        conn.execute("""
+            INSERT INTO subscription_state
+            (user_id, subscribed)
+            VALUES (?, 1)
+            ON CONFLICT(user_id)
+            DO UPDATE SET subscribed = 1
+        """ , (user_id,))
+
+        conn.commit()
+
+    # Приветствие при первом доступе или после повторной подписки
+    if not was_subscribed:
+
+        bot = getattr(request.app.state, "bot", None)
+
+        if bot:
+            try:
+                await bot.send_message(
+                    user_id,
+                    "ДОСТУП ОТКРЫТ\n\n"
+                    "Поздравляем! Вы подписались на наш Telegram-канал.\n\n"
+                    "Теперь вам доступен LUCKY BOX. "
+                    "Вы можете пользоваться приложением "
+                    "и получать ежедневные бонусы.\n\n"
+                    "Обратите внимание: при отмене подписки "
+                    "доступ к приложению будет закрыт."
+                )
+
+            except Exception as error:
+                print("WELCOME MESSAGE ERROR:", repr(error))
+
+    return {
+        "ok": True,
+        "subscribed": True,
+        "channel": SUBSCRIPTION_CHANNEL,
+        "message": "Доступ открыт."
+    }
+
+
+# ---------------------------------------------------------
+# АВТОМАТИЧЕСКАЯ ЗАЩИТА ВСЕХ API
+# ---------------------------------------------------------
+
+@app.middleware("http")
+async def subscription_protection(request: Request, call_next):
+
+    path = request.url.path
+
+    # Проверка подписки должна оставаться доступной
+    if path == "/api/access":
+        return await call_next(request)
+
+    # Защищаем все остальные API приложения
+    if path.startswith("/api/"):
+
+        try:
+            identity = get_identity(request)
+
+        except HTTPException as error:
+            return JSONResponse(
+                status_code=error.status_code,
+                content={"detail": error.detail}
+            )
+
+        subscribed = await is_channel_member(identity["id"])
+
+        if not subscribed:
+
+            with db() as conn:
+                conn.execute("""
+                    INSERT INTO subscription_state
+                    (user_id, subscribed)
+                    VALUES (?, 0)
+                    ON CONFLICT(user_id)
+                    DO UPDATE SET subscribed = 0
+                """, (identity["id"],))
+
+                conn.commit()
+
+            return JSONResponse(
+                status_code=403,
+                content={
+                    "ok": False,
+                    "subscribed": False,
+                    "detail": "Доступ закрыт. Подпишитесь на @giftneon."
+                }
+            )
+
+    return await call_next(request)
+
+
+# =========================================================
+# КОНЕЦ СИСТЕМЫ ПРОВЕРКИ ПОДПИСКИ
+# =========================================================
+
 
 
 # =========================================================
